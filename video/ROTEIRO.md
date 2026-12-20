@@ -9,6 +9,7 @@ os vídeos dizem "em breve", não mostram endereço de site e mandam o cliente p
 | `saida/la-em-casa-reel-tipo2.mp4` | Historinha: frases curtas, celular flutuando, selos em volta da tela |
 | `saida/la-em-casa-reel-tipo2-pov.mp4` | O tipo 2 passando num monitor, num quarto escuro, com legenda "POV" |
 | `saida/la-em-casa-reel-tipo3.mp4` | Só música, 22,5 s: palavras gigantes no ritmo, balões do vai-e-volta, celular em 3D com as telas reais do pedido novo (horário 19:30, Pix) e a mensagem organizada chegando |
+| `saida/la-em-casa-reel-tipo3-pov.mp4` | O mesmo reel 3 passando num monitor em quarto escuro, com a luz da tela iluminando o teclado e a legenda "POV: marquei a janta pras 19:30 e nem precisei ligar…" |
 
 ## Locução sugerida para o tipo 2 (gravar por cima, no celular ou no CapCut)
 
@@ -65,3 +66,7 @@ Legenda sugerida:
 > Seu pedido, na sua hora. ⏰ No site novo da Lá em Casa você marca o horário de retirada, escolhe Pix ou dinheiro e o pedido chega organizadinho no nosso WhatsApp. Site em breve! Enquanto isso, chama no zap: (19) 99640-8807. Somente retirada · Jd. Esperança, Conchal-SP.
 
 Gerar de novo: `python3 som.py pedido && node gravar.js reel-pedido.html 22.5 saida/pedido.wav saida/la-em-casa-reel-tipo3.mp4`
+
+Versão POV: `node gravar.js "reel-pedido.html?pov=1" 22.5 saida/pedido.wav saida/la-em-casa-reel-tipo3-pov.mp4`
+
+Para filmar as cenas reais, siga `ROTEIRO-GRAVACAO.md`.

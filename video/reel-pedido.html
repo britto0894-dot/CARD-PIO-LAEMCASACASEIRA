@@ -77,9 +77,21 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--verde)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
 #grao{position:absolute;inset:-200px;z-index:51;opacity:.10;mix-blend-mode:overlay;pointer-events:none}
 #vinheta{position:absolute;inset:0;z-index:49;pointer-events:none;background:radial-gradient(80% 62% at 50% 50%,transparent 58%,rgba(0,0,0,.45))}
+/* modo POV (?pov=1): o mesmo vídeo passando num monitor, num quarto escuro, câmera na mão */
+#raiz{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050505}
+#monitor{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 50%}
+#sala,#teclado,#mouse,#legPov{display:none}
+.pov #sala{display:block;position:absolute;inset:-120px}
+.pov #monitor{border:18px solid #070707;border-radius:16px}
+.pov #monitor::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:60;background:linear-gradient(115deg,rgba(255,255,255,.07),transparent 38%),repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 4px)}
+.pov #teclado{display:grid;position:absolute;left:10px;top:1660px;width:1180px;grid-template-columns:repeat(16,1fr);gap:12px;transform:perspective(900px) rotateX(64deg) rotateZ(-7deg);transform-origin:50% 0}
+.pov #teclado b{height:54px;border-radius:9px;background:#0b0b0b;box-shadow:inset 0 -6px 0 #000}
+.pov #mouse{display:block;position:absolute;left:880px;top:1700px;width:120px;height:170px;border-radius:60px 60px 54px 54px;background:#0c0c0c;transform:perspective(700px) rotateX(58deg)}
+.pov #legPov{display:block;position:absolute;left:50px;right:50px;top:140px;text-align:center;font:800 54px/1.18 Inter,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.95),0 0 2px #000;z-index:70}
 </style>
 </head>
 <body>
+<div id="raiz"><div id="sala"></div><div id="monitor">
 <div id="palco"><div id="cam">
 
   <!-- palavras gigantes -->
@@ -133,6 +145,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--verde)}
 </div>
 <div id="vinheta"></div><canvas id="grao" width="740" height="1160"></canvas><div id="flash"></div>
 </div>
+</div><div id="teclado"></div><div id="mouse"></div><div id="legPov">POV: marquei a janta pras 19:30<br>e nem precisei ligar…</div></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -299,7 +312,26 @@ function quadro(t) {
   $('#flash').style.opacity = fl;
   grao(n % 24); $('#grao').style.transform = `translate(${(n * 37) % 200}px,${(n * 53) % 200}px) scale(2)`;
 }
-window.addEventListener('load', () => { montaMsg(); quadro(0); });
+const POV = new URLSearchParams(location.search).has('pov');
+if (POV) { document.body.classList.add('pov'); for (let i = 0; i < 64; i++) $('#teclado').append(document.createElement('b')); }
+function corDaTela(t) {
+  // a cor que a tela joga no quarto: o fundo da cena atual
+  let id = 'k'; for (const c of CENAS) if (t >= c[1] && t < c[2]) id = c[0];
+  if (id === 'k') { let i = 0; for (let j = 0; j < K.length; j++) if (t >= K[j][0]) i = j; return { [C.lima]: '200,245,75,.42', [C.coral]: '255,90,61,.55', [C.creme]: '255,240,215,.40', [C.verde]: '40,160,90,.28' }[K[i][2]]; }
+  return id === 'bal' || id === 'fim' ? '40,160,90,.28' : '200,245,75,.22';
+}
+function pov(t) {
+  const m = $('#monitor'), dx = Math.sin(t * .5) * 14 + Math.sin(t * 1.9) * 4, dy = Math.cos(t * .4) * 10 + Math.sin(t * 2.3) * 3;
+  m.style.transform = `translate(${dx + 30}px,${dy + 40}px) perspective(2600px) rotateY(${-16 + Math.sin(t * .3) * 2}deg) rotateX(${3 + Math.sin(t * .45)}deg) rotateZ(${-1.5 + Math.sin(t * .7) * .5}deg) scale(.7)`;
+  const c = corDaTela(t), [r, g, b, a] = c.split(',');
+  $('#sala').style.background = `radial-gradient(55% 42% at 52% 46%,rgba(${r},${g},${b},${a}),transparent 70%),radial-gradient(42% 30% at 86% 8%,rgba(${r},${g},${b},${a * .5}),transparent 70%),#050505`;
+  m.style.boxShadow = `0 0 0 2px #1a1a1a,0 0 200px rgba(${r},${g},${b},${a})`;
+  [...$('#teclado').children].forEach((k, i) => k.style.boxShadow = `inset 0 -6px 0 #000,0 0 ${8 + 10 * a}px rgba(${r},${g},${b},${(.25 + .6 * a) * (.6 + .4 * Math.sin(i + t))})`);
+  $('#raiz').style.transform = `rotate(${Math.sin(t * .6) * .6}deg) scale(1.03)`;
+}
+const quadroBase = quadro;
+window.quadro = t => { quadroBase(t); if (POV) pov(t); };
+window.addEventListener('load', () => { montaMsg(); window.quadro(0); });
 </script>
 </body>
 </html>
