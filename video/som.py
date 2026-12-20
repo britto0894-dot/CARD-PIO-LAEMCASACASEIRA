@@ -184,9 +184,24 @@ def historia():
     return mix, 30.6
 
 
+
+def pedido():
+    """Reel 3 (reel-pedido.html): 22,5 s a 120 BPM. Efeitos nos cortes, balões, toques e no cartão final."""
+    mix = zeros(22.5)
+    batida(mix, 120, 0, 21.5, "reel")
+    for t in [0, 1.5, 3.55, 4.0, 5.95, 7.0, 9.0, 9.5, 11.45, 13.4, 14.0, 15.0, 16.0, 17.0, 18.6]: por(mix, t, impacto(), .7)
+    for t in [0.45, 0.95, 1.95, 4.45, 4.95, 9.95, 13.95, 15.45, 17.95]: por(mix, t, whoosh(), .75)
+    for t in [2.0, 2.4, 2.8, 3.2, 7.5, 7.75, 19.1, 19.6, 20.1]: por(mix, t, pop(f=600 + 300 * rng.random()), .75)
+    for t in [5.85, 6.85]: por(mix, t, clique(), .9)
+    for t in digita(10.35, 11.8): por(mix, t, clique(.03), .22, .2)
+    for t in [12.0, 12.75]: por(mix, t, ding(), .7)
+    por(mix, 4.55, subida(.45), .7); por(mix, 17.6, subida(.4), .6)
+    return mix, 22.5
+
+
 if __name__ == "__main__":
     qual = sys.argv[1] if len(sys.argv) > 1 else "reel"
-    mix, dur = (reel if qual == "reel" else historia)()
+    mix, dur = {"reel": reel, "historia": historia, "pedido": pedido}[qual]()
     mix = mix[: int(dur * SR)]
     n = len(mix); t = np.arange(n) / SR
     mix *= np.minimum(1, (dur - t) / 1.4)[:, None]          # some no fim
