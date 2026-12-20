@@ -44,3 +44,11 @@ const pedir2 = ip => worker.fetch(new Request("https://laemcasa.exemplo/chat", {
 const st = []; for (const ip of ["10.0.0.1", "10.0.0.2", "10.0.0.3"]) st.push((await pedir2(ip)).status);
 assert.deepEqual(st, [200, 200, 429]);
 console.log("✓ teto geral barra quem troca de IP: o gasto com a IA tem limite");
+
+const deFora = new Request("https://laemcasa.exemplo/chat", { method: "POST", headers: { Origin: "https://laemcasa.exemplo", "Content-Type": "application/json", "CF-Connecting-IP": "7.7.7.7" }, body: JSON.stringify({ mensagens: [{ role: "user", content: "oi" }] }) });
+Object.defineProperty(deFora, "cf", { value: { country: "RU" } }); enviado = null;
+r = await worker.fetch(deFora, { ...env, PAISES_CHAT: "BR" }); assert.equal(r.status, 403); assert.equal(enviado, null);
+const doBrasil = new Request(deFora.url, { method: "POST", headers: deFora.headers, body: JSON.stringify({ mensagens: [{ role: "user", content: "oi" }] }) });
+Object.defineProperty(doBrasil, "cf", { value: { country: "BR" } });
+r = await worker.fetch(doBrasil, { ...env, PAISES_CHAT: "BR" }); assert.equal(r.status, 200);
+console.log("✓ chat bloqueado fora do Brasil (sem chamar a IA) e liberado no Brasil");

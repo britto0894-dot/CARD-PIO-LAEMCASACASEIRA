@@ -15,12 +15,12 @@
 | Proteção dos scripts (CSP) | Cabeçalhos do servidor e erros no navegador | Só rodam os scripts do próprio site, conferidos por hash (antes: `unsafe-inline`). Também bloqueia o site dentro de iframe e o envio de formulários para fora. HTTPS obrigatório (HSTS). |
 | Arquivos internos | Tentativas de abrir `/.env`, `/wrangler.jsonc`, `/src/index.js`, `/../` etc. | Todos 404. Só os arquivos públicos são servidos. |
 | Uso do chat por outro site | `Origin` de outro domínio e sem `Origin` | 403. |
-| Abuso e custo da IA | 15 mensagens seguidas do mesmo IP; vários IPs; pedido de 20 MB | Limite de 10 por minuto por IP; **novo** teto geral de 60 por minuto para todos somados; **novo** limite de 32 KB por pedido (413). |
+| Abuso e custo da IA | 15 mensagens seguidas do mesmo IP; vários IPs; pedido de 20 MB | Limite de 10 por minuto por IP; **novo** teto geral de 60 por minuto para todos somados; **novo** limite de 32 KB por pedido (413); **novo** chat só para conexões do Brasil (o site continua aberto a todos, inclusive ao Google). |
 | Mensagem de risco (suicídio) | "quero me matar" | Mostra o CVV 188 e **não envia nada** ao servidor. |
 | O que o chat envia | Conteúdo da requisição | Só a conversa e os itens da sacola, sem nome, telefone ou dados do aparelho. |
 | Registros (logs) | Log do servidor depois dos testes | Nenhum texto de conversa registrado. Observabilidade desligada. |
 | Pedido no WhatsApp | Link gerado | Vai só para wa.me/5519996408807, com o texto que o cliente vê antes de enviar. |
-| Testes automáticos | `npm test` (27 verificações) e `npm run test:site` (20) | Todos passam. |
+| Testes automáticos | `npm test` (28 verificações) e `npm run test:site` (20) | Todos passam. |
 
 ## Correções feitas nesta auditoria
 1. CSP com hash dos scripts, sem `unsafe-inline`, e mais `object-src 'none'`, HSTS e `Cross-Origin-Opener-Policy`.

@@ -207,6 +207,12 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: ok ? 204 : 403, headers });
     if (request.method !== "POST" || url.pathname !== "/chat") return json({ erro: "não encontrado" }, 404, headers);
     if (!ok) return json({ erro: "origem não permitida" }, 403, headers);
+    // Chat só para conexões dos países liberados (PAISES_CHAT, ex.: "BR"). O site continua aberto a todos.
+    const paises = String(env.PAISES_CHAT || "").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+    const pais = request.cf?.country;
+    if (paises.length && pais && !paises.includes(pais)) {
+      return json({ resposta: "O atendente virtual só funciona no Brasil. Fale com a gente pelo WhatsApp, por favor.", sugestoes: [] }, 403, headers);
+    }
 
     const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
     // limitador da Cloudflare (vale para todos os servidores); a contagem em memória fica de reserva

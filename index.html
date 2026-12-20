@@ -861,7 +861,7 @@ function montarPolitica() {
       H("4. Atendente virtual com inteligência artificial"),
       P(`O atendente é uma IA (${IA.modelo}), não uma pessoa. Ele só conhece o cardápio, o endereço e como pedir. Ele pode errar: preço, ingredientes e disponibilidade só valem depois de confirmados no WhatsApp. Ele não fecha pedido: quem envia o pedido é você.`),
       ul("O que é tratado: as mensagens que você digita, as respostas e dados técnicos da conexão (IP, navegador, horário).",
-         "Para quê: responder dúvidas e ajudar a montar o pedido. O IP serve só para limitar o número de mensagens e evitar abuso.",
+         "Para quê: responder dúvidas e ajudar a montar o pedido. O IP serve só para limitar o número de mensagens, conferir se a conexão vem do Brasil (o atendente só funciona aqui) e evitar abuso.",
          "Base legal (LGPD): para a conversa, procedimentos preliminares a um contrato feitos a seu pedido (art. 7º, V). Para o limite por IP e a segurança, legítimo interesse (art. 7º, IX).",
          "Transferência internacional: as mensagens são processadas nos Estados Unidos e possivelmente em outros países, porque isso é necessário para atender ao seu pedido (art. 33, IX). Você é avisado antes de começar a conversa.",
          `Por quanto tempo: no seu navegador, até você fechar a aba. No nosso intermediário, o conteúdo não é gravado nem registrado, e o IP fica só na memória temporária e depois é descartado. Pedimos à ${IA.curto} que não guarde a conversa para uso próprio, mas ela pode manter registros por um tempo para segurança, conforme a política dela; o mesmo vale para a Cloudflare. Nós não recebemos nem lemos as conversas.`,

@@ -20,6 +20,7 @@
     "ORIGENS_PERMITIDAS": "https://laemcasa.laemcasacaseira.workers.dev",
     // Qual IA responde: "openai" ou "anthropic". Mude também ATENDENTE_IA no index.html (política de privacidade).
     "PROVEDOR": "openai",
+    "PAISES_CHAT": "BR",
     // Modelo da OpenAI (confira os nomes atuais em platform.openai.com/docs/models)
     "MODELO_OPENAI": "gpt-5-mini"
   }
