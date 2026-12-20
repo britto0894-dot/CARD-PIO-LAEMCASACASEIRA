@@ -1,0 +1,23 @@
+// Copia só os arquivos públicos do site para publico/ (o que o Worker serve).
+// Fica de fora: atendente/, video/, componentes.html, AGENTS.md, prévias e o .zip.
+import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import vm from "node:vm";
+const raiz = new URL("../", import.meta.url), dest = new URL("./publico/", import.meta.url);
+rmSync(dest, { recursive: true, force: true }); mkdirSync(dest);
+for (const p of ["css", "img", "logo"]) cpSync(new URL(p, raiz), new URL(p, dest), { recursive: true });
+mkdirSync(new URL("fonts", dest));
+for (const f of ["Inter-Regular.woff2", "Inter-Medium.woff2", "Inter-SemiBold.woff2", "InterDisplay-Light.woff2", "InterDisplay-Medium.woff2", "InterDisplay-Black.woff2", "LICENCA-Inter.txt"])
+  cpSync(new URL("fonts/" + f, raiz), new URL("fonts/" + f, dest));
+// liga o atendente no mesmo endereço
+let html = readFileSync(new URL("index.html", raiz), "utf8");
+const linha = /const ATENDENTE_URL = ".*";/;
+if (!linha.test(html)) throw new Error("ATENDENTE_URL não encontrado no index.html");
+html = html.replace(linha, 'const ATENDENTE_URL = ".";');
+writeFileSync(new URL("index.html", dest), html);
+// cardápio oficial para o atendente: o Worker usa este arquivo e ignora o cardápio que chega do navegador
+const pegar = (nome, fim) => { const i = html.indexOf(`const ${nome} = `); const j = html.indexOf(fim, i); if (i < 0 || j < 0) throw new Error(nome + " não encontrado"); return html.slice(i + `const ${nome} = `.length, j + fim.length - 1); };
+const loja = vm.runInNewContext("(" + pegar("LOJA", "\n};") + ")"), pratos = vm.runInNewContext("(" + pegar("PRATOS", "\n];") + ")");
+if (!loja.nome || !Array.isArray(pratos) || !pratos.length) throw new Error("cardápio vazio");
+writeFileSync(new URL("cardapio.json", dest), JSON.stringify({ loja, pratos }));
+writeFileSync(new URL("_headers", dest), "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\n");
+console.log("publico/ pronto");

@@ -1,0 +1,17 @@
+{
+  "name": "laemcasa-atendente",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "node montar.mjs && wrangler deploy",
+    "test": "node test/teste.mjs && node test/openai.mjs && node test/limites.mjs && node test/seguranca.mjs",
+    "montar": "node montar.mjs",
+    "test:site": "node montar.mjs && node test/ponta-a-ponta.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  },
+  "devDependencies": {
+    "wrangler": "latest"
+  }
+}

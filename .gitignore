@@ -1,0 +1,8 @@
+node_modules/
+video/saida/
+atendente/publico/
+dist/
+.env
+.env.*
+.dev.vars
+.wrangler/
