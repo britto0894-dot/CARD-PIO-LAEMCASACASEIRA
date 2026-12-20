@@ -9,9 +9,9 @@
     "test:site": "node montar.mjs && node test/ponta-a-ponta.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.23.0"
+    "@anthropic-ai/sdk": "1.23.0"
   },
   "devDependencies": {
-    "wrangler": "latest"
+    "wrangler": "4.176.0"
   }
 }

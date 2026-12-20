@@ -19,6 +19,7 @@ const MAX_MENSAGENS = 20;          // histórico máximo aceito por pedido
 const MAX_CARACTERES = 500;        // por mensagem do cliente
 const LIMITE_POR_IP = 30;          // mensagens por janela
 const JANELA_MS = 10 * 60 * 1000;  // 10 minutos
+const MAX_BYTES = 32 * 1024;       // tamanho máximo de um pedido ao /chat
 
 // Mensagem fixa de apoio (também existe no site, para funcionar mesmo sem a API)
 const APOIO_CVV =
@@ -209,12 +210,19 @@ export default {
     const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
     // limitador da Cloudflare (vale para todos os servidores); a contagem em memória fica de reserva
     const barrado = env.LIMITE ? !(await env.LIMITE.limit({ key: ip })).success : false;
-    if (barrado || limitar(ip)) {
+    // teto geral (todos os IPs somados): segura o gasto com a IA mesmo se alguém usar muitos IPs
+    const lotado = !barrado && env.LIMITE_GERAL ? !(await env.LIMITE_GERAL.limit({ key: "todos" })).success : false;
+    if (barrado || lotado || limitar(ip)) {
       return json({ resposta: "Muitas mensagens em pouco tempo. Espere alguns minutos ou fale com a gente pelo WhatsApp.", sugestoes: [] }, 429, headers);
     }
 
+    if (Number(request.headers.get("Content-Length") || 0) > MAX_BYTES) return json({ erro: "pedido grande demais" }, 413, headers);
     let corpo;
-    try { corpo = await request.json(); } catch { return json({ erro: "pedido inválido" }, 400, headers); }
+    try {
+      const bruto = await request.text();
+      if (bruto.length > MAX_BYTES) return json({ erro: "pedido grande demais" }, 413, headers);
+      corpo = JSON.parse(bruto);
+    } catch { return json({ erro: "pedido inválido" }, 400, headers); }
 
     const msgs = Array.isArray(corpo?.mensagens) ? corpo.mensagens.slice(-MAX_MENSAGENS) : [];
     const mensagens = msgs
