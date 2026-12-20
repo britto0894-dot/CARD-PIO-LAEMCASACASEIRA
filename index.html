@@ -11,14 +11,15 @@
   Se o atendente ficar em outro domínio, troque https://*.workers.dev pelo endereço dele.
 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'">
-<!-- Quando hospedar: <link rel="canonical" href="https://SEU-DOMINIO/"> -->
+<!-- Quando hospedar: <link rel="canonical" href="https://laemcasa.laemcasacaseira.workers.dev/"> -->
 <meta property="og:type" content="restaurant.restaurant">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Lá em Casa Comida Caseira">
 <meta property="og:title" content="Lá em Casa Comida Caseira · Conchal – SP">
 <meta property="og:description" content="Especiais do Chef Rafael Cardoso. Pedido pelo WhatsApp, somente retirada.">
-<!-- og:image precisa ser endereço completo depois de hospedado (ex.: https://SEU-DOMINIO/img/dobradinha.jpg) -->
-<meta property="og:image" content="img/dobradinha.jpg">
+<!-- se o endereço do site mudar, troque aqui, no canonical e em atendente/montar.mjs (SITE) -->
+<meta property="og:url" content="https://laemcasa.laemcasacaseira.workers.dev/">
+<meta property="og:image" content="https://laemcasa.laemcasacaseira.workers.dev/img/dobradinha.jpg">
 <meta property="og:image:alt" content="Dobradinha com arroz do Lá em Casa Comida Caseira">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -214,6 +215,7 @@
             <a class="link-sub" id="linkWaze" target="_blank" rel="noopener noreferrer">Abrir no Waze</a>
           </div>
           <span class="nota-mini">Somente retirada · Valores confirmados pelo WhatsApp</span>
+          <p class="formas"><b>Formas de pagamento</b> <span>(na retirada)</span>: <span id="formasPag"></span></p>
         </div>
         <div class="mapa" aria-hidden="true">
           <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
@@ -296,7 +298,7 @@
       <div class="cols">
         <div><h3>Navegar</h3><ul><li><a href="#cardapio">Cardápio</a></li><li><a href="#sobre">Sobre</a></li><li><a href="#horarios">Horários</a></li><li><a href="#retirada">Onde retirar</a></li><li><a href="#duvidas">Dúvidas</a></li></ul></div>
         <div><h3>Próximos pratos</h3><ul id="rodPratos"></ul></div>
-        <div><h3>Informações</h3><ul><li><button type="button" data-politica>Política de privacidade</button></li><li><a id="rodInsta2" target="_blank" rel="noopener noreferrer">Instagram</a></li></ul></div>
+        <div><h3>Informações</h3><ul><li><button type="button" data-politica>Política de privacidade</button></li><li><button type="button" data-termos>Termos de uso</button></li><li><a id="rodInsta2" target="_blank" rel="noopener noreferrer">Instagram</a></li></ul></div>
       </div>
     </div>
     <div class="palavra" aria-hidden="true">Lá em Casa</div>
@@ -329,7 +331,7 @@
       <button class="pill" type="button" id="chatComecar">Começar conversa <span class="seta" aria-hidden="true">→</span></button>
       <button class="btn-neutro" type="button" data-fechar>Agora não</button>
     </div>
-    <button class="link-pol" type="button" data-politica>Política de privacidade</button>
+    <button class="link-pol" type="button" data-politica>Política de privacidade</button> · <button class="link-pol" type="button" data-termos>Termos de uso</button>
   </div>
   <div class="chat-area" id="chatArea" hidden>
     <div class="chat-log" id="chatLog" aria-live="polite"></div>
@@ -346,20 +348,42 @@
 <dialog id="dlgSacola" aria-labelledby="tSacola">
   <div class="dlg-cab"><h2 id="tSacola">Meu pedido</h2><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
   <div class="dlg-corpo">
+    <h3 class="etapa"><span class="n">1</span>Seu pedido</h3>
     <div id="linhas"></div>
     <button class="limpar" type="button" id="limpar">Limpar pedido</button>
     <div class="total"><span>Total</span><span id="totalSacola"></span></div>
     <p class="nota" id="notaPreco" hidden>Alguns valores ainda serão confirmados pelo WhatsApp antes de você pagar.</p>
 
-    <label class="campo" for="fNome">Nome para retirada <span class="obrig" aria-hidden="true">*</span></label>
+    <h3 class="etapa"><span class="n">2</span>Retirada</h3>
+    <label class="campo" for="fNome">Nome de quem vai retirar <span class="obrig" aria-hidden="true">*</span></label>
     <input type="text" id="fNome" autocomplete="given-name" maxlength="40" placeholder="Ex.: Maria" required aria-describedby="erroNome">
-    <p id="erroNome" class="erro" role="alert" hidden>Escreva seu nome para a retirada.</p>
-    <label class="campo" for="fHora">Horário que pretende retirar <small>(opcional)</small></label>
-    <input type="text" id="fHora" maxlength="20" placeholder="Ex.: 12h30">
-    <label class="campo" for="fObs">Observações <small>(opcional)</small></label>
+    <p id="erroNome" class="erro" role="alert" hidden>Escreva o nome de quem vai retirar.</p>
+    <div id="horasRet"></div>
+
+    <h3 class="etapa"><span class="n">3</span>Pagamento</h3>
+    <fieldset class="pagto" aria-describedby="erroPag">
+      <legend class="campo">Como você vai pagar na retirada? <span class="obrig" aria-hidden="true">*</span></legend>
+    </fieldset>
+    <p id="erroPag" class="erro" role="alert" hidden>Escolha como vai pagar.</p>
+    <p class="dica-pag" id="dicaPix" hidden>A chave Pix vem na confirmação do pedido, pelo WhatsApp.</p>
+    <div id="boxTroco" hidden>
+      <label class="campo" for="fTroco">Troco para quanto? <small>(deixe vazio se não precisar)</small></label>
+      <input type="text" id="fTroco" inputmode="decimal" maxlength="8" placeholder="Ex.: 50" aria-describedby="erroTroco">
+      <p id="erroTroco" class="erro" role="alert" hidden>Escreva só o valor, por exemplo 50.</p>
+    </div>
+
+    <label class="lembrar"><input type="checkbox" id="fLembrar"><span>Lembrar meu nome e a forma de pagamento <b>só neste celular</b>, para o próximo pedido</span></label>
+    <button class="esquecer" type="button" id="esquecer" hidden>Esquecer meus dados deste celular</button>
+
+    <h3 class="etapa"><span class="n">4</span>Observações <small>(opcional)</small></h3>
+    <label class="campo sr" for="fObs">Observações</label>
     <textarea id="fObs" maxlength="300" placeholder="Ex.: sem cebolinha, capricha no arroz…"></textarea>
 
-    <p class="nota">Ao tocar no botão, o <b>WhatsApp abre com a mensagem pronta</b>. Nada é enviado até você mesmo tocar em “enviar” lá. Valor e pagamento são combinados na conversa.</p>
+    <details class="previa">
+      <summary>Ver a mensagem que vai para o WhatsApp</summary>
+      <pre id="previa"></pre>
+    </details>
+    <p class="nota">Ao tocar no botão, o <b>WhatsApp abre com o pedido organizado</b>. Nada é enviado até você mesmo tocar em “enviar” lá. O pedido só vale depois que a gente confirmar.</p>
     <div class="acoes">
       <a class="pill lima" id="enviar" href="#" target="_blank" rel="noopener noreferrer">Enviar pedido pelo WhatsApp <span class="seta" aria-hidden="true">→</span></a>
     </div>
@@ -369,6 +393,11 @@
 <dialog id="dlgPolitica" aria-labelledby="tPolitica">
   <div class="dlg-cab"><h2 id="tPolitica">Política de privacidade</h2><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
   <div class="dlg-corpo politica" id="textoPolitica"></div>
+</dialog>
+
+<dialog id="dlgTermos" aria-labelledby="tTermos">
+  <div class="dlg-cab"><h2 id="tTermos">Termos de uso</h2><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
+  <div class="dlg-corpo politica" id="textoTermos"></div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -381,12 +410,17 @@
 const LOJA = {
   nome: "Lá em Casa Comida Caseira",
   responsavel: "Rafael Cardoso",            // quem responde pelos dados (LGPD)
+  // Obrigatório por lei para vender pela internet (Decreto 7.962/2013, art. 2º): nome e CNPJ (ou CPF) de quem vende.
+  // O site não é publicado enquanto isto estiver vazio (atendente/montar.mjs confere).
+  razaoSocial: "",                          // ex.: "Rafael Cardoso 12345678900" (nome do MEI) ou o nome da empresa
+  documento: "",                            // ex.: "CNPJ 12.345.678/0001-90" ou "CPF 123.456.789-00"
   chef: "Chef Rafael Cardoso",
   whatsapp: "5519996408807",                // só números: 55 + DDD + número
   whatsappExibir: "(19) 99640-8807",
   instagram: "laemcasacaseira",
   endereco: "Rua Maximiliano Mazon, 436 · Jardim Esperança 1 · Conchal – SP",
   cidade: "Conchal – SP",
+  pagamentos: ["Pix", "Dinheiro"],          // formas aceitas, pagas na retirada (aparecem na sacola e o atendente usa)
   // Texto da seção "Sobre". Conte a história do Chef com as palavras dele; não invente prêmios nem anos de experiência.
   sobre: "No Lá em Casa, o Chef Rafael Cardoso prepara pratos especiais em datas marcadas, aqui em Conchal. A ideia é simples: você vê o que vai ter, encomenda pelo WhatsApp e passa para retirar.",
   atualizadoEm: "20/12/2026",
@@ -413,7 +447,8 @@ const IA = FORNECEDORES_IA[ATENDENTE_IA] || FORNECEDORES_IA.openai;
   - preco: número em reais (ex.: 25.9). Deixe null enquanto não tiver o valor:
     o site mostra "Valor a confirmar" em vez de inventar um preço.
   - dia: "AAAA-MM-DD" para pratos de um dia só (especial). Sem "dia" = todo dia de funcionamento.
-  - aPartirDas: horário de início ("11:00").
+  - aPartirDas: horário de início ("11:00"). É o primeiro horário de retirada aceito.
+  - retiradaAte: último horário de retirada ("14:00"). Opcional; sem ele o site aceita qualquer horário depois do início.
   - periodo: texto curto que aparece na etiqueta (ex.: "Almoço").
   - opcoes: se o cliente precisa escolher um sabor.
 */
@@ -515,7 +550,8 @@ function cartao(item) {
 
   let grupo = null;
   if (item.opcoes) {
-    grupo = el("fieldset", { class: "sabores" }, el("legend", { text: item.opcoes.titulo }));
+    grupo = el("fieldset", { class: "sabores" }, el("legend", {}, el("span", { text: item.opcoes.titulo }),
+      el("span", { class: "obrigatorio", text: "Obrigatório" }), el("small", { class: "regra", text: "Escolha 1 opção" })));
     item.opcoes.lista.forEach((op, i) => {
       grupo.append(el("label", { class: "sabor" },
         el("input", { type: "radio", name: `op-${item.id}`, value: String(i) }),
@@ -573,6 +609,7 @@ function atualizar() {
   $("#totalSacola").textContent = textoTotal(t);
   $("#notaPreco").hidden = !t.semPreco;
   const box = $("#linhas"); box.replaceChildren();
+  montarHorarios(); previa();
   if (!t.n) { box.append(el("p", { text: "Seu pedido está vazio." })); return; }
   sacola.forEach((l, i) => {
     const p = precoDe(l.item, l.op), q = rotuloQuando(l.item);
@@ -587,22 +624,101 @@ function atualizar() {
         el("small", { text: p != null ? brl(p * l.qtd) : "valor a confirmar" })),
       el("div", { class: "qtd" }, menos, el("span", { text: String(l.qtd) }), mais)));
   });
+  previa();
+}
+/* ---------- checkout: retirada, pagamento e mensagem organizada ---------- */
+const horasEscolhidas = {};   // grupo -> "HH:MM" (só na memória da página)
+// Pratos de datas ou períodos diferentes têm retiradas diferentes: um horário para cada grupo.
+function grupos() {
+  const m = new Map();
+  sacola.forEach(l => {
+    const it = l.item, k = `${it.dia || ""}|${it.aPartirDas || ""}`;
+    if (!m.has(k)) m.set(k, { k, dia: it.dia, inicio: it.aPartirDas, ate: it.retiradaAte, periodo: it.periodo, linhas: [] });
+    m.get(k).linhas.push(l);
+  });
+  return [...m.values()].sort((a, b) => a.k.localeCompare(b.k));
+}
+const rotuloGrupo = g => [g.periodo, g.dia ? dataBR(g.dia) : null].filter(Boolean).join(" · ");
+function montarPagamentos() {
+  const fs = $(".pagto");
+  LOJA.pagamentos.forEach(f => fs.append(el("label", { class: "op-pag" }, el("input", { type: "radio", name: "pag", value: f }), el("span", { text: f }))));
+  fs.style.gridTemplateColumns = `repeat(${Math.min(LOJA.pagamentos.length, 3)}, 1fr)`;
+}
+function montarHorarios() {
+  const gs = grupos();
+  $("#horasRet").replaceChildren(...gs.map((g, i) => {
+    const id = "fHora" + i, dica = g.inicio ? `a partir das ${horaTxt(g.inicio)}${g.ate ? " até " + horaTxt(g.ate) : ""}` : "";
+    const inp = el("input", { type: "time", id, step: "900", required: "", "data-k": g.k, "aria-describedby": id + "e" });
+    if (g.inicio) inp.min = g.inicio;
+    if (g.ate) inp.max = g.ate;
+    inp.value = horasEscolhidas[g.k] || "";
+    inp.addEventListener("input", () => { horasEscolhidas[g.k] = inp.value; marcarErro(inp, null); previa(); });
+    return el("div", { class: "hora-ret" },
+      el("label", { class: "campo", for: id }, `Horário de retirada${gs.length > 1 && rotuloGrupo(g) ? " · " + rotuloGrupo(g) : ""} `, el("span", { class: "obrig", "aria-hidden": "true", text: "*" }),
+        dica ? el("small", { text: ` (${dica})` }) : null),
+      inp, el("p", { class: "erro", id: id + "e", role: "alert", hidden: "" }));
+  }));
+}
+function erroHorario(g, v) {
+  if (!v) return "Escolha o horário em que você vai retirar.";
+  if (g.inicio && v < g.inicio) return `A retirada começa às ${horaTxt(g.inicio)}.`;
+  if (g.ate && v > g.ate) return `A retirada vai até as ${horaTxt(g.ate)}.`;
+  const agora = new Date();
+  if ((g.dia || hojeISO(agora)) === hojeISO(agora) && v < `${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`) return "Esse horário já passou. Escolha outro.";
+  return null;
+}
+function marcarErro(campo, msg, caixa) {
+  const p = caixa || document.getElementById(campo.getAttribute("aria-describedby"));
+  if (p) { p.textContent = msg || p.textContent; p.hidden = !msg; }
+  if (msg) campo.setAttribute("aria-invalid", "true"); else campo.removeAttribute("aria-invalid");
+}
+const pagamento = () => document.querySelector('input[name="pag"]:checked')?.value || "";
+const trocoValor = () => { const t = $("#fTroco").value.trim().replace(/^R\$\s*/i, "").replace(",", "."); return t ? Number(t) : null; };
+// Confere tudo antes de abrir o WhatsApp. Devolve o primeiro campo com problema (ou null).
+function validarPedido() {
+  let primeiro = null;
+  const falha = (campo, msg) => { marcarErro(campo, msg); primeiro ||= campo; };
+  if (!$("#fNome").value.trim()) falha($("#fNome"), "Escreva o nome de quem vai retirar.");
+  grupos().forEach((g, i) => { const inp = $("#fHora" + i), m = erroHorario(g, inp?.value || ""); if (inp && m) falha(inp, m); });
+  if (!pagamento()) { const r = document.querySelector('input[name="pag"]'); marcarErro(r, "Escolha como vai pagar.", $("#erroPag")); primeiro ||= r; }
+  const t = trocoValor();
+  if (pagamento() === "Dinheiro" && t !== null && !(t > 0 && t < 10000)) falha($("#fTroco"), "Escreva só o valor, por exemplo 50.");
+  return primeiro;
 }
 function mensagemWhats() {
-  const nome = $("#fNome").value.trim(), hora = $("#fHora").value.trim(), obs = $("#fObs").value.trim();
-  const linhas = [`Olá! Quero fazer um pedido para *retirada*.`, ""];
-  sacola.forEach(l => {
-    const p = precoDe(l.item, l.op);
-    const q = l.item.dia ? ` (${dataBR(l.item.dia)}${l.item.aPartirDas ? ", a partir das " + horaTxt(l.item.aPartirDas) : ""})` : "";
-    linhas.push(`• ${l.qtd}x ${l.item.nome}${l.op ? " — " + l.op.nome : ""}${q}${p != null ? " — " + brl(p * l.qtd) : ""}`);
+  const nome = $("#fNome").value.trim(), obs = $("#fObs").value.trim(), t = totais(), pag = pagamento(), troco = trocoValor();
+  const L = [`*NOVO PEDIDO · ${LOJA.nome}*`, `_Somente retirada_`, "", `👤 *Nome:* ${nome || "—"}`];
+  grupos().forEach(g => {
+    const hora = horasEscolhidas[g.k];
+    L.push("", `🗓️ *${(rotuloGrupo(g) || "Retirada").toUpperCase()}*`, `⏰ Retirada às ${hora ? horaTxt(hora) : "—"}`);
+    g.linhas.forEach(l => {
+      const p = precoDe(l.item, l.op);
+      L.push(`• ${l.qtd}x ${l.item.nome}${p != null ? " — " + brl(p * l.qtd) : ""}`);
+      if (l.op) L.push(`   ↳ ${l.op.nome}`);
+    });
   });
-  linhas.push("", `*Total:* ${textoTotal(totais())}`);
-  if (nome) linhas.push(`*Nome:* ${nome}`);
-  if (hora) linhas.push(`*Retiro por volta de:* ${hora}`);
-  if (obs) linhas.push(`*Obs.:* ${obs}`);
-  linhas.push("", "Aguardo a confirmação e a forma de pagamento. Obrigado!");
-  return linhas.join("\n");
+  L.push("", "──────────", `🧾 *Itens:* ${t.n}`, `💰 *Total:* ${textoTotal(t)}`);
+  L.push(`💳 *Pagamento:* ${pag || "—"}${pag === "Dinheiro" ? (troco ? ` (troco para ${brl(troco)})` : " (sem troco)") : ""}`);
+  if (obs) L.push(`📝 *Obs.:* ${obs}`);
+  L.push("──────────", "", `📍 ${LOJA.endereco}`, "Aguardo a confirmação do pedido e do valor. Obrigado!");
+  return L.join("\n");
 }
+// "Lembrar": só com o cliente marcando a caixa. Fica no próprio aparelho (localStorage), nunca vai para servidor.
+const CHAVE_CLIENTE = "laemcasa:cliente";
+function lerLembrado() { try { const d = JSON.parse(localStorage.getItem(CHAVE_CLIENTE) || "null"); return d && typeof d.nome === "string" ? d : null; } catch { return null; } }
+function salvarLembrado() {
+  try {
+    if ($("#fLembrar").checked) localStorage.setItem(CHAVE_CLIENTE, JSON.stringify({ nome: $("#fNome").value.trim().slice(0, 40), pag: pagamento() }));
+    else localStorage.removeItem(CHAVE_CLIENTE);
+  } catch { /* navegador sem armazenamento: segue sem lembrar */ }
+}
+function aplicarLembrado() {
+  const d = lerLembrado(); if (!d) return;
+  $("#fNome").value = d.nome; $("#fLembrar").checked = true; $("#esquecer").hidden = false;
+  const r = [...document.querySelectorAll('input[name="pag"]')].find(x => x.value === d.pag);
+  if (r) { r.checked = true; r.dispatchEvent(new Event("change")); }
+}
+function previa() { const p = $("#previa"); if (p) p.textContent = sacola.length ? mensagemWhats() : ""; }
 
 /* ---------- faixa do topo ---------- */
 function faixa() {
@@ -685,6 +801,35 @@ function menuCelular() {
 }
 
 /* ---------- política de privacidade ---------- */
+function montarTermos() {
+  const P = t => el("p", { text: t }), H = t => el("h3", { text: t });
+  const quem = [LOJA.razaoSocial, LOJA.documento].filter(Boolean).join(", ");
+  $("#textoTermos").append(
+    P(`Última atualização: ${LOJA.atualizadoEm}. Ao usar este site você concorda com estes termos. Eles não tiram nenhum direito seu como consumidor.`),
+    H("1. Quem somos"),
+    P(`${LOJA.nome}` + (quem ? ` (${quem})` : "") + `, responsável: ${LOJA.responsavel}. Endereço: ${LOJA.endereco}. Atendimento: WhatsApp ${LOJA.whatsappExibir}.`),
+    H("2. Como funciona o pedido"),
+    P("O site serve para você ver o cardápio e montar a mensagem do pedido. Nada é cobrado nem pago no site."),
+    P("O pedido só vale depois que confirmarmos pelo WhatsApp o que você pediu, o valor total, a forma de pagamento e o horário de retirada. Até essa confirmação, nenhum dos dois lados tem obrigação, e você não paga nada que não tenha aceitado."),
+    H("3. Preços e disponibilidade"),
+    P("Quando o preço aparece no site, é o valor do prato para aquela data. Quando aparece “Valor a confirmar”, informamos o valor pelo WhatsApp antes de você confirmar. Os pratos são feitos em quantidade limitada para cada data: se acabar, avisamos e o pedido não é cobrado."),
+    H("4. Retirada"),
+    P("Atendemos somente retirada, no endereço acima, no horário combinado na confirmação. Não fazemos entrega."),
+    H("5. Cancelamento e problemas com o pedido"),
+    P("Se quiser cancelar ou mudar o pedido, avise pelo WhatsApp o quanto antes. Se o prato vier errado ou com problema, fale com a gente na hora da retirada ou pelo WhatsApp para resolvermos. Valem sempre os seus direitos do Código de Defesa do Consumidor (Lei 8.078/1990)."),
+    H("6. Alergias e ingredientes"),
+    P("Nossa cozinha é compartilhada e pode haver traços de qualquer ingrediente. Se você tem alergia ou restrição alimentar, avise no pedido e confirme os ingredientes com a nossa equipe pelo WhatsApp antes de pedir."),
+    H("7. Fotos e atendente virtual"),
+    P("As fotos dos pratos são ilustrativas. O atendente virtual (quando aparece) é uma inteligência artificial e pode errar: vale o que for confirmado pela nossa equipe no WhatsApp."),
+    H("8. Uso do site"),
+    P("É proibido tentar invadir, sobrecarregar ou alterar o site, usar o atendente para outros fins ou copiar a marca, os textos e as fotos sem autorização. Os seus dados são tratados como explica a Política de privacidade."),
+    H("9. Dúvidas e reclamações"),
+    P(`Fale com a gente pelo WhatsApp ${LOJA.whatsappExibir}. Se não resolvermos, você pode procurar o Procon da sua cidade ou o consumidor.gov.br.`),
+    H("10. Lei aplicável"),
+    P("Estes termos seguem as leis brasileiras, entre elas o Código de Defesa do Consumidor, o Marco Civil da Internet (Lei 12.965/2014) e a Lei Geral de Proteção de Dados (Lei 13.709/2018). Qualquer questão pode ser resolvida no foro da cidade onde você mora.")
+  );
+}
+
 function montarPolitica() {
   const P = t => el("p", { text: t }), H = t => el("h3", { text: t });
   const ul = (...l) => el("ul", {}, l.map(t => el("li", { text: t })));
@@ -693,20 +838,22 @@ function montarPolitica() {
   $("#textoPolitica").append(
     P(`Última atualização: ${LOJA.atualizadoEm}. Esta política vale para este site de ${LOJA.nome}, de responsabilidade de ${LOJA.responsavel}, em ${LOJA.cidade}.`),
     H("1. O que este site coleta"),
-    P("Para ver o cardápio e montar o pedido, o site não coleta nada. Ele não tem cadastro, login, cookies, ferramentas de estatística (como Google Analytics), pixel de anúncios nem fontes ou imagens carregadas de outros sites." + (comIA ? " A única exceção é o atendente virtual (seção 4), que só funciona se você tocar em “Começar conversa”." : "")),
-    P("O pedido que você monta (pratos, nome, horário e observações) fica só na memória do seu navegador e some quando você fecha a página."),
-    P("Como todo site, a empresa que hospeda estas páginas pode registrar dados técnicos de acesso (como endereço IP, navegador e horário) por segurança, conforme a política dela."),
+    P("Para ver o cardápio e montar o pedido, o site não coleta nada. Ele não tem cadastro, login, senha, cookies, ferramentas de estatística (como Google Analytics), pixel de anúncios nem fontes ou imagens carregadas de outros sites." + (comIA ? " A única exceção é o atendente virtual (seção 4), que só funciona se você tocar em “Começar conversa”." : "")),
+    P("O pedido que você monta (pratos, nome, horário, pagamento e observações) fica só na memória do seu navegador e some quando você fecha a página."),
+    P("Se você marcar “Lembrar meu nome e a forma de pagamento só neste celular”, esses dois dados ficam guardados no armazenamento do seu próprio navegador (não é cookie e não vai para nenhum servidor), só para preencher o próximo pedido. É opcional e você apaga quando quiser no botão “Esquecer meus dados deste celular” ou limpando os dados do navegador. A base legal é o seu consentimento (LGPD, art. 7º, I)."),
+    P("Como todo site, a empresa que hospeda estas páginas (Cloudflare, Inc., EUA) recebe dados técnicos de acesso (como endereço IP, navegador e horário) para entregar o site e protegê-lo contra ataques, conforme a política dela. Nós não usamos esses dados para identificar você."),
     H("2. Quando você envia o pedido"),
     P("Ao tocar em “Enviar pedido pelo WhatsApp”, o site abre o WhatsApp com a mensagem já escrita. Só você decide se envia. Se enviar, recebemos pelo WhatsApp:"),
     ul("o seu número de telefone e o nome do seu perfil no WhatsApp;", "o nome para retirada, os pratos, o horário e as observações que você escreveu."),
-    P("Usamos esses dados só para preparar e confirmar o seu pedido e entregá-lo na retirada, e para responder às suas dúvidas. Não vendemos, não emprestamos e não usamos para propaganda sem você pedir."),
+    P("Usamos esses dados só para preparar e confirmar o seu pedido e entregá-lo na retirada, e para responder às suas dúvidas. A base legal é a execução do pedido que você fez (LGPD, art. 7º, V). Não vendemos, não emprestamos e não usamos para propaganda sem você pedir."),
     H("3. Quem mais recebe esses dados"),
     ul(...[
       "WhatsApp (Meta Platforms): é por onde a mensagem passa. O tratamento feito por eles segue a política de privacidade do próprio WhatsApp.",
       "Instagram (Meta) e o serviço de mapas só recebem algo se você tocar nos links deles; aí vale a política de cada um.",
+      "Cloudflare, Inc. (EUA): hospeda o site (veja a seção 1).",
       ...(comIA ? [
         `${IA.empresa}: é a operadora que gera as respostas do atendente virtual e recebe as mensagens da conversa.`,
-        "Cloudflare, Inc. (EUA): hospeda o intermediário técnico do atendente. Recebe as mensagens em trânsito e dados de conexão, como o IP.",
+        "Cloudflare, Inc. (EUA): também hospeda o intermediário técnico do atendente. Recebe as mensagens em trânsito e dados de conexão, como o IP.",
       ] : []),
     ]),
     P("Fora esses, ninguém mais recebe os seus dados."),
@@ -714,7 +861,7 @@ function montarPolitica() {
       H("4. Atendente virtual com inteligência artificial"),
       P(`O atendente é uma IA (${IA.modelo}), não uma pessoa. Ele só conhece o cardápio, o endereço e como pedir. Ele pode errar: preço, ingredientes e disponibilidade só valem depois de confirmados no WhatsApp. Ele não fecha pedido: quem envia o pedido é você.`),
       ul("O que é tratado: as mensagens que você digita, as respostas e dados técnicos da conexão (IP, navegador, horário).",
-         "Para quê: responder dúvidas e ajudar a montar o pedido. O IP serve só para limitar o número de mensagens e evitar abuso.",
+         "Para quê: responder dúvidas e ajudar a montar o pedido. O IP serve só para limitar o número de mensagens, conferir se a conexão vem do Brasil (o atendente só funciona aqui) e evitar abuso.",
          "Base legal (LGPD): para a conversa, procedimentos preliminares a um contrato feitos a seu pedido (art. 7º, V). Para o limite por IP e a segurança, legítimo interesse (art. 7º, IX).",
          "Transferência internacional: as mensagens são processadas nos Estados Unidos e possivelmente em outros países, porque isso é necessário para atender ao seu pedido (art. 33, IX). Você é avisado antes de começar a conversa.",
          `Por quanto tempo: no seu navegador, até você fechar a aba. No nosso intermediário, o conteúdo não é gravado nem registrado, e o IP fica só na memória temporária e depois é descartado. Pedimos à ${IA.curto} que não guarde a conversa para uso próprio, mas ela pode manter registros por um tempo para segurança, conforme a política dela; o mesmo vale para a Cloudflare. Nós não recebemos nem lemos as conversas.`,
@@ -729,11 +876,13 @@ function montarPolitica() {
     H("5. Por quanto tempo guardamos"),
     P("As conversas ficam no WhatsApp do estabelecimento pelo tempo necessário para atender você e resolver qualquer problema com o pedido. Se quiser que apaguemos a nossa conversa, é só pedir pelo WhatsApp."),
     H("6. Seus direitos (LGPD — Lei 13.709/2018)"),
-    P("Você pode pedir a qualquer momento para saber quais dados temos, corrigir, apagar ou deixar de receber mensagens nossas. Fale com a gente:"),
+    P("Você pode pedir a qualquer momento: confirmação de que tratamos dados seus e acesso a eles; correção; anonimização, bloqueio ou eliminação do que for desnecessário; portabilidade; saber com quem compartilhamos; e deixar de receber mensagens nossas. Respondemos em até 15 dias. Como somos um pequeno negócio, não temos um encarregado (DPO) nomeado: o canal para tudo isso é o nosso WhatsApp, atendido pelo responsável, " + LOJA.responsavel + "."),
     el("p", {}, el("a", { href: linkWhats(), target: "_blank", rel: "noopener noreferrer", text: `WhatsApp ${LOJA.whatsappExibir}` }), document.createTextNode(` · ${LOJA.endereco}`)),
     ...(comIA ? [P(`Como não guardamos as conversas do atendente, não temos como consultá-las nem apagá-las. Fechar a aba apaga a sua cópia. Para os dados que ficam com a ${IA.curto} ou a Cloudflare, você também pode usar os canais de privacidade desses fornecedores.`)] : []),
     P("Se achar que não resolvemos, você também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD)."),
-    H("7. Mudanças"),
+    H("7. Segurança"),
+    P("O site funciona só com conexão protegida (https), não guarda o seu pedido em servidor nenhum e bloqueia scripts que não sejam os dele. Mesmo assim, nenhum sistema é 100% seguro: se acontecer um incidente que possa trazer risco a você, avisaremos você e a ANPD, como manda a lei."),
+    H("8. Mudanças"),
     P("Se o site passar a coletar algum dado (por exemplo, pagamento online ou cadastro), esta política será atualizada antes, com a data de atualização no topo.")
   );
 }
@@ -851,20 +1000,22 @@ function iniciar() {
   $("#rodWhats").append(LOJA.whatsappExibir);
   $("#rodEndereco").textContent = LOJA.endereco;
   $("#enderecoTxt").textContent = LOJA.endereco;
+  $("#formasPag").textContent = LOJA.pagamentos.join(" · ");
   $("#linkMapa").href = mapa;
   $("#rodInsta").href = insta;
   $("#rodInsta2").href = insta;
   $("#linkInstaCardapio").href = insta;
-  $("#copy").textContent = `© ${new Date().getFullYear()} ${LOJA.nome} · ${LOJA.cidade} · Atualizado em ${LOJA.atualizadoEm}`;
+  $("#copy").textContent = `© ${new Date().getFullYear()} ${LOJA.nome}` + (LOJA.razaoSocial ? ` · ${LOJA.razaoSocial}` : "") + (LOJA.documento ? ` · ${LOJA.documento}` : "") + ` · ${LOJA.endereco} · WhatsApp ${LOJA.whatsappExibir} · Atualizado em ${LOJA.atualizadoEm}`;
 
   const grade = $("#grade");
   PRATOS.forEach(p => grade.append(cartao(p)));
   PRATOS.filter(p => situacao(p) !== "encerrado").forEach(p => $("#rodPratos").append(el("li", {}, el("a", { href: "#cardapio", text: p.dia ? `${p.nome} · ${dataBR(p.dia)}` : p.nome }))));
   abas(); agenda(); proximo(); menuCelular();
-  faixa(); montarPolitica(); atualizar(); iniciarChat();
+  faixa(); montarPolitica(); montarTermos(); montarPagamentos(); atualizar(); iniciarChat();
 
   $("#abrirSacola").onclick = () => $("#dlgSacola").showModal();
   document.querySelectorAll("[data-politica]").forEach(b => b.onclick = () => $("#dlgPolitica").showModal());
+  document.querySelectorAll("[data-termos]").forEach(b => b.onclick = () => $("#dlgTermos").showModal());
   document.querySelectorAll("[data-fechar]").forEach(b => b.onclick = () => b.closest("dialog").close());
   document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
   $("#topoPedir").onclick = e => { if (sacola.length) { e.preventDefault(); $("#dlgSacola").showModal(); } };
@@ -876,15 +1027,23 @@ function iniciar() {
     clearTimeout(tLimpar); delete bt.dataset.certeza; bt.textContent = "Limpar pedido";
     sacola.length = 0; atualizar(); $("#dlgSacola").close(); $("#tCardapio").focus(); aviso("Pedido apagado");
   };
-  $("#fNome").addEventListener("input", () => { $("#erroNome").hidden = true; $("#fNome").removeAttribute("aria-invalid"); });
+  $("#fNome").addEventListener("input", () => { marcarErro($("#fNome"), null); previa(); });
+  $("#fObs").addEventListener("input", previa);
+  $("#fLembrar").addEventListener("change", () => { if (!$("#fLembrar").checked) { try { localStorage.removeItem(CHAVE_CLIENTE); } catch {} $("#esquecer").hidden = true; } });
+  $("#esquecer").onclick = () => { try { localStorage.removeItem(CHAVE_CLIENTE); } catch {} $("#fLembrar").checked = false; $("#esquecer").hidden = true; $("#fNome").value = ""; previa(); aviso("Seus dados foram apagados deste celular"); };
+  $("#fTroco").addEventListener("input", () => { marcarErro($("#fTroco"), null); previa(); });
+  document.querySelectorAll('input[name="pag"]').forEach(r => r.addEventListener("change", () => {
+    marcarErro(r, null, $("#erroPag"));
+    document.querySelectorAll('input[name="pag"]').forEach(x => x.removeAttribute("aria-invalid"));
+    $("#boxTroco").hidden = pagamento() !== "Dinheiro"; $("#dicaPix").hidden = pagamento() !== "Pix"; previa();
+  }));
+  aplicarLembrado();
   // link de verdade (abre fora da página); o texto do pedido entra na hora do toque
   $("#enviar").onclick = e => {
     if (!sacola.length) { e.preventDefault(); return; }
-    if (!$("#fNome").value.trim()) {
-      e.preventDefault();
-      $("#erroNome").hidden = false; $("#fNome").setAttribute("aria-invalid", "true");
-      $("#fNome").scrollIntoView({ block: "center" }); $("#fNome").focus(); return;
-    }
+    const ruim = validarPedido();
+    if (ruim) { e.preventDefault(); ruim.scrollIntoView({ block: "center" }); ruim.focus(); aviso("Falta completar o pedido"); return; }
+    salvarLembrado();
     $("#enviar").href = linkWhats(mensagemWhats());
   };
 

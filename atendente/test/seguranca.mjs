@@ -32,3 +32,23 @@ console.log("✓ outro site não usa o atendente pelo navegador");
 
 r = await worker.fetch(new Request("https://laemcasa.exemplo/"), env); assert.equal(r.status, 404); // ASSETS falso devolve 404 para "/"
 console.log("✓ fora de /chat, quem responde são os arquivos do site");
+
+r = await worker.fetch(new Request("https://laemcasa.exemplo/chat", { method: "POST", headers: { Origin: "https://laemcasa.exemplo", "Content-Type": "application/json", "CF-Connecting-IP": "8.8.4.4" },
+  body: JSON.stringify({ mensagens: [{ role: "user", content: "a".repeat(40000) }] }) }), env);
+assert.equal(r.status, 413);
+console.log("✓ pedido gigante (40 KB) é recusado antes de ler");
+
+let geral = 0; const LIMITE_GERAL = { limit: async ({ key }) => { assert.equal(key, "todos"); return { success: ++geral <= 2 }; } };
+const env2 = { ...env, LIMITE_GERAL }; enviado = null;
+const pedir2 = ip => worker.fetch(new Request("https://laemcasa.exemplo/chat", { method: "POST", headers: { Origin: "https://laemcasa.exemplo", "Content-Type": "application/json", "CF-Connecting-IP": ip }, body: JSON.stringify({ mensagens: [{ role: "user", content: "oi" }] }) }), env2);
+const st = []; for (const ip of ["10.0.0.1", "10.0.0.2", "10.0.0.3"]) st.push((await pedir2(ip)).status);
+assert.deepEqual(st, [200, 200, 429]);
+console.log("✓ teto geral barra quem troca de IP: o gasto com a IA tem limite");
+
+const deFora = new Request("https://laemcasa.exemplo/chat", { method: "POST", headers: { Origin: "https://laemcasa.exemplo", "Content-Type": "application/json", "CF-Connecting-IP": "7.7.7.7" }, body: JSON.stringify({ mensagens: [{ role: "user", content: "oi" }] }) });
+Object.defineProperty(deFora, "cf", { value: { country: "RU" } }); enviado = null;
+r = await worker.fetch(deFora, { ...env, PAISES_CHAT: "BR" }); assert.equal(r.status, 403); assert.equal(enviado, null);
+const doBrasil = new Request(deFora.url, { method: "POST", headers: deFora.headers, body: JSON.stringify({ mensagens: [{ role: "user", content: "oi" }] }) });
+Object.defineProperty(doBrasil, "cf", { value: { country: "BR" } });
+r = await worker.fetch(doBrasil, { ...env, PAISES_CHAT: "BR" }); assert.equal(r.status, 200);
+console.log("✓ chat bloqueado fora do Brasil (sem chamar a IA) e liberado no Brasil");

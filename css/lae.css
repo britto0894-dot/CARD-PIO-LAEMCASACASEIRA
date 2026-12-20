@@ -454,3 +454,34 @@ textarea{min-height:80px;resize:vertical}
   .atalhos-sec{padding-top:44px}
   .faixa{font-size:.8rem}
 }
+
+/* checkout em etapas */
+.etapa{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:600;margin:26px 0 4px;padding-top:18px;border-top:1px solid var(--linha)}
+.etapa:first-child{margin-top:0;padding-top:0;border-top:0}
+.etapa .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--lima);color:#0B0F0C;font-size:.8rem;font-weight:800}
+.etapa small{color:var(--apagado);font-weight:400}
+input[type=time]{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid var(--linha2);background:rgba(255,255,255,.03);font:inherit;color:inherit;color-scheme:dark}
+input[type=time]:focus{outline:none;border-color:var(--lima);box-shadow:0 0 0 3px rgba(166,238,30,.35)}
+[aria-invalid=true]{border-color:#FF8A80!important}
+.pagto{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pagto legend{grid-column:1/-1;padding:0}
+.op-pag{position:relative;display:block;cursor:pointer}
+.op-pag input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1;width:100%;height:100%}
+.op-pag span{display:grid;place-items:center;min-height:52px;border-radius:14px;border:1px solid var(--linha2);background:rgba(255,255,255,.03);font-weight:600}
+.op-pag input:checked+span{border-color:var(--lima);background:rgba(166,238,30,.12);color:var(--lima)}
+.op-pag input:focus-visible+span{outline:2px solid var(--lima);outline-offset:3px}
+.dica-pag{font-size:.86rem;color:var(--suave);margin:10px 0 0}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.previa{margin-top:18px;border:1px solid var(--linha);border-radius:14px;padding:0 14px}
+.previa summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-size:.9rem;color:var(--suave)}
+.previa pre{white-space:pre-wrap;font:inherit;font-size:.86rem;line-height:1.5;margin:0 0 14px;color:#DCE3D5}
+
+.sabores legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%}
+.sabores .obrigatorio{font-size:.7rem;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:rgba(166,238,30,.14);color:var(--lima)}
+.sabores .regra{flex-basis:100%;color:var(--apagado);font-size:.8rem;font-weight:400}
+.formas{margin:14px 0 0;color:var(--suave);font-size:.92rem}
+.formas b{color:#E8EEE1;font-weight:600}
+.lembrar{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:.88rem;color:var(--suave);cursor:pointer;min-height:44px}
+.lembrar input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--lima);flex:none}
+.lembrar b{color:#E8EEE1;font-weight:600}
+.esquecer{background:none;border:0;padding:0;min-height:40px;color:var(--suave);text-decoration:underline;font-size:.84rem;cursor:pointer}

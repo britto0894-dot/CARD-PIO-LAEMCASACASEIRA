@@ -19,6 +19,7 @@ const MAX_MENSAGENS = 20;          // histórico máximo aceito por pedido
 const MAX_CARACTERES = 500;        // por mensagem do cliente
 const LIMITE_POR_IP = 30;          // mensagens por janela
 const JANELA_MS = 10 * 60 * 1000;  // 10 minutos
+const MAX_BYTES = 32 * 1024;       // tamanho máximo de um pedido ao /chat
 
 // Mensagem fixa de apoio (também existe no site, para funcionar mesmo sem a API)
 const APOIO_CVV =
@@ -84,6 +85,7 @@ function limparCardapio(c) {
     loja: {
       nome: texto(loja.nome, 80), endereco: texto(loja.endereco, 160),
       whatsapp: texto(loja.whatsappExibir, 30), instagram: texto(loja.instagram, 40),
+      pagamentos: (Array.isArray(loja.pagamentos) ? loja.pagamentos : []).slice(0, 5).map(f => texto(f, 30)),
     },
     pratos: pratos.map(p => ({
       id: texto(p.id, 40), nome: texto(p.nome, 80), periodo: texto(p.periodo, 30),
@@ -120,7 +122,7 @@ O QUE VOCÊ FAZ
 - Lembre que o pedido é enviado pelo próprio cliente no WhatsApp, pela sacola do site, e que atendemos SOMENTE RETIRADA (sem entrega).
 
 REGRAS QUE NÃO MUDAM
-- Use só as informações do cardápio abaixo. Nunca invente pratos, ingredientes, preços, promoções, descontos, horários de funcionamento, formas de pagamento, prazos, avaliações ou "mais pedidos". Se o preço for null, diga que o valor é confirmado pelo WhatsApp.
+- Use só as informações do cardápio abaixo. Nunca invente pratos, ingredientes, preços, promoções, descontos, horários de funcionamento, formas de pagamento, prazos, avaliações ou "mais pedidos". Se o preço for null, diga que o valor é confirmado pelo WhatsApp. Formas de pagamento: só as de loja.pagamentos, pagas na retirada; se a lista estiver vazia, diga que é combinado pelo WhatsApp.
 - Nada de urgência falsa ("últimas unidades", "corre que acaba").
 - Não peça nome, telefone, CPF, endereço, cartão ou qualquer documento. Se o cliente mandar algum desses dados, diga que não precisa e que ele não deve enviar isso aqui.
 - Alergias, intolerâncias, dietas e saúde: nunca garanta que um prato "não contém" algo nem que é seguro. Diga que a cozinha é compartilhada, pode haver traços, e que é preciso confirmar direto com a equipe pelo WhatsApp ${cardapio.loja.whatsapp}. Se houver sinal de reação alérgica grave, oriente ligar 192 (SAMU).
@@ -205,16 +207,29 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: ok ? 204 : 403, headers });
     if (request.method !== "POST" || url.pathname !== "/chat") return json({ erro: "não encontrado" }, 404, headers);
     if (!ok) return json({ erro: "origem não permitida" }, 403, headers);
+    // Chat só para conexões dos países liberados (PAISES_CHAT, ex.: "BR"). O site continua aberto a todos.
+    const paises = String(env.PAISES_CHAT || "").split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+    const pais = request.cf?.country;
+    if (paises.length && pais && !paises.includes(pais)) {
+      return json({ resposta: "O atendente virtual só funciona no Brasil. Fale com a gente pelo WhatsApp, por favor.", sugestoes: [] }, 403, headers);
+    }
 
     const ip = request.headers.get("CF-Connecting-IP") || "desconhecido";
     // limitador da Cloudflare (vale para todos os servidores); a contagem em memória fica de reserva
     const barrado = env.LIMITE ? !(await env.LIMITE.limit({ key: ip })).success : false;
-    if (barrado || limitar(ip)) {
+    // teto geral (todos os IPs somados): segura o gasto com a IA mesmo se alguém usar muitos IPs
+    const lotado = !barrado && env.LIMITE_GERAL ? !(await env.LIMITE_GERAL.limit({ key: "todos" })).success : false;
+    if (barrado || lotado || limitar(ip)) {
       return json({ resposta: "Muitas mensagens em pouco tempo. Espere alguns minutos ou fale com a gente pelo WhatsApp.", sugestoes: [] }, 429, headers);
     }
 
+    if (Number(request.headers.get("Content-Length") || 0) > MAX_BYTES) return json({ erro: "pedido grande demais" }, 413, headers);
     let corpo;
-    try { corpo = await request.json(); } catch { return json({ erro: "pedido inválido" }, 400, headers); }
+    try {
+      const bruto = await request.text();
+      if (bruto.length > MAX_BYTES) return json({ erro: "pedido grande demais" }, 413, headers);
+      corpo = JSON.parse(bruto);
+    } catch { return json({ erro: "pedido inválido" }, 400, headers); }
 
     const msgs = Array.isArray(corpo?.mensagens) ? corpo.mensagens.slice(-MAX_MENSAGENS) : [];
     const mensagens = msgs

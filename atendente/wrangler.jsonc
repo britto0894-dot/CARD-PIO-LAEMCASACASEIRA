@@ -11,12 +11,16 @@
   // No site, use ATENDENTE_URL = "." para falar com este mesmo endereço.
   "assets": { "directory": "./publico", "binding": "ASSETS", "run_worker_first": ["/chat"] },
   // Limite por IP que vale em todos os servidores da Cloudflare: 10 mensagens por minuto.
-  "ratelimits": [{ "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMITE_GERAL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+  ],
   "vars": {
     // Endereços onde o site fica hospedado, separados por vírgula (sem barra no fim)
     "ORIGENS_PERMITIDAS": "https://laemcasa.laemcasacaseira.workers.dev",
     // Qual IA responde: "openai" ou "anthropic". Mude também ATENDENTE_IA no index.html (política de privacidade).
     "PROVEDOR": "openai",
+    "PAISES_CHAT": "BR",
     // Modelo da OpenAI (confira os nomes atuais em platform.openai.com/docs/models)
     "MODELO_OPENAI": "gpt-5-mini"
   }

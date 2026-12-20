@@ -44,8 +44,10 @@ assert.equal((await req({ mensagens: [{ role: "assistant", content: "oi" }] })).
 ok("JSON quebrado, GET, caminho errado e conversa sem cliente recusados");
 
 // Cardápio adulterado: 500 pratos, textos enormes, preço como texto
-const sujo = { loja: { nome: "X".repeat(9999) }, pratos: Array.from({ length: 500 }, (_, i) => ({ id: "p" + i, nome: "N".repeat(9999), preco: "GRÁTIS" })) };
-await req({ mensagens: [{ role: "user", content: "oi" }], cardapio: sujo });
+const gigante = { loja: { nome: "X".repeat(9999) }, pratos: Array.from({ length: 500 }, (_, i) => ({ id: "p" + i, nome: "N".repeat(9999), preco: "GRÁTIS" })) };
+assert.equal((await req({ mensagens: [{ role: "user", content: "oi" }], cardapio: gigante })).status, 413);
+const sujo = { loja: { nome: "X".repeat(2000) }, pratos: Array.from({ length: 60 }, (_, i) => ({ id: "p" + i, nome: "N".repeat(300), preco: "GRÁTIS" })) };
+enviado = null; await req({ mensagens: [{ role: "user", content: "oi" }], cardapio: sujo });
 const dados = JSON.parse(enviado.system.slice(enviado.system.lastIndexOf("<cardapio>") + 10, enviado.system.lastIndexOf("</cardapio>")));
 assert.equal(dados.pratos.length, 30); assert.equal(dados.pratos[0].nome.length, 80); assert.equal(dados.pratos[0].preco, null);
 assert.ok(enviado.system.length < 20000); ok(`cardápio adulterado limitado (30 pratos, nomes de 80 letras, preço texto → null; prompt ${enviado.system.length} caracteres)`);
