@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lá em Casa · Reel "historinha" (9:16)</title>
+<!--
+  Anúncio tipo 2: história contada em frases curtas, celular flutuando em 3D, selos em volta da tela.
+  1080x1920, 30,5 s. Cada quadro é desenhado por quadro(t).  ?pov=1 mostra o mesmo vídeo num monitor, num quarto escuro.
+  O site ainda NÃO está no ar: o vídeo diz "em breve" e manda para o WhatsApp. Nada de preço, data de lançamento ou depoimento inventado.
+-->
+<style>
+@font-face{font-family:Redonda;src:url(../fonts/nunito-latin-900-normal.woff2) format("woff2");font-weight:900}
+@font-face{font-family:Redonda;src:url(../fonts/nunito-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Redonda;src:url(../fonts/nunito-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Inter;src:url(../fonts/Inter-SemiBold.woff2) format("woff2");font-weight:600 800}
+@font-face{font-family:Inter;src:url(../fonts/Inter-Regular.woff2) format("woff2");font-weight:400}
+:root{--escuro:#03140C;--verde:#073B26;--lima:#C8F54B;--coral:#FF5A3D;--creme:#FFF7E6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#palco{position:relative;width:1080px;height:1920px;overflow:hidden}
+#cam{position:absolute;inset:0}
+#monitor{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 50%}
+#mundo{position:absolute;inset:0;overflow:hidden;color:var(--creme);font-family:Redonda,sans-serif}
+#fundo{position:absolute;inset:0}
+#cena{position:absolute;inset:0}
+/* frases */
+.bloco{position:absolute;left:0;right:0;top:210px;text-align:center;display:none}
+.linha{display:block;font-weight:900;font-size:100px;line-height:1.04;letter-spacing:-.025em;white-space:nowrap;transform-origin:50% 50%}
+.linha.grande{font-size:170px;line-height:1}
+.linha.peq{font-size:64px;font-weight:800;opacity:.9;margin-bottom:10px}
+.p{display:inline-block;margin:0 .13em;will-change:transform}
+.coral-bg .k{color:var(--verde)}
+.escuro-bg .k{color:var(--lima);text-shadow:0 0 18px rgba(200,245,75,.75),0 0 70px rgba(200,245,75,.4)}
+.escuro-bg .linha{text-shadow:0 0 30px rgba(255,247,230,.18)}
+/* celular atual */
+#cel3d{position:absolute;inset:0;perspective:2400px;z-index:5}
+#cel{position:absolute;left:300px;top:760px;width:480px;height:1016px;border-radius:80px;padding:13px;transform-style:preserve-3d;
+  background:linear-gradient(145deg,#d9d6cf,#86837d 22%,#f1eee8 48%,#76736d 75%,#cbc8c1);box-shadow:0 60px 120px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.45)}
+#cel::before{content:"";position:absolute;left:-6px;top:230px;width:7px;height:84px;border-radius:4px;background:#99968f;box-shadow:0 115px 0 #99968f}
+#cel::after{content:"";position:absolute;right:-6px;top:280px;width:7px;height:130px;border-radius:4px;background:#99968f}
+#tela{position:relative;width:100%;height:100%;border-radius:68px;overflow:hidden;background:#060907;outline:5px solid #050505}
+#ilha{position:absolute;left:50%;top:17px;width:140px;height:40px;margin-left:-70px;border-radius:22px;background:#000;z-index:9}
+#status{position:absolute;left:0;right:0;top:0;height:58px;z-index:8;display:flex;justify-content:space-between;align-items:center;padding:6px 44px 0 54px;font:700 23px Inter,sans-serif;color:#fff}
+#status span{display:flex;gap:8px;align-items:center}
+.tl{position:absolute;inset:0;opacity:0}
+.tl img{position:absolute;left:0;top:58px;width:100%;display:block}
+#tSplash,#tSplash2{background:radial-gradient(70% 45% at 50% 40%,#0d5a3a,#073B26 60%,#03140C);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#tSplash img,#tSplash2 img{position:static;width:190px}
+.splash-nome{font:900 46px Redonda,sans-serif;color:var(--creme)}
+.pontos{display:flex;gap:12px}.pontos b{width:14px;height:14px;border-radius:50%;background:var(--lima)}
+.selo-breve{font:900 34px Redonda,sans-serif;color:var(--verde);background:var(--lima);padding:10px 26px;border-radius:40px}
+#tZap{background:#0B141A}
+.zcab{position:absolute;left:0;right:0;top:58px;height:96px;background:#1F2C34;display:flex;align-items:center;gap:16px;padding:0 24px;font:700 28px Inter,sans-serif;color:#E9EDEF}
+.zcab img{position:static;width:56px;height:56px;border-radius:50%;background:var(--verde);padding:6px}
+.zcab small{display:block;font:400 19px Inter,sans-serif;color:#8696A0}
+.zmsg{position:absolute;right:18px;top:186px;width:390px;background:#005C4B;color:#E9EDEF;border-radius:20px 6px 20px 20px;padding:16px 18px 36px;font:400 20px/1.42 Inter,sans-serif;white-space:pre-wrap}
+.zmsg small{position:absolute;right:14px;bottom:8px;font-size:16px;color:#8FD3C4}
+.cursor{display:inline-block;width:2px;height:22px;background:#E9EDEF;vertical-align:-4px}
+#reflexo{position:absolute;inset:0;border-radius:68px;background:linear-gradient(115deg,rgba(255,255,255,.17),transparent 30%,transparent 70%,rgba(255,255,255,.06));z-index:10;pointer-events:none}
+#toque{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.3);z-index:11;display:none}
+/* selos */
+.chip{position:absolute;display:none;align-items:center;gap:16px;padding:18px 30px 18px 18px;background:#fff;color:#14201A;border-radius:30px;font:800 38px Redonda,sans-serif;white-space:nowrap;box-shadow:0 26px 60px rgba(0,0,0,.35);z-index:7}
+.chip i{width:66px;height:66px;border-radius:20px;background:var(--verde);color:var(--lima);display:grid;place-items:center;flex:none}
+.chip i svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chip.zap i{background:#25D366;color:#fff}
+.chip small{display:block;font:700 26px Redonda,sans-serif;color:#5b6b62}
+.pilula{position:absolute;display:none;align-items:center;gap:18px;left:50%;padding:20px 40px;border-radius:60px;background:#fff;color:var(--verde);font:900 46px Redonda,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.3);z-index:7}
+.pilula b{width:24px;height:24px;border-radius:50%;background:var(--coral)}
+.cal{position:absolute;display:none;width:250px;border-radius:34px;background:#fff;overflow:hidden;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.4);z-index:7}
+.cal .topo{background:var(--coral);color:#fff;font:900 36px Redonda,sans-serif;padding:14px 0}
+.cal .num{font:900 120px/1 Redonda,sans-serif;color:var(--verde);padding:16px 0 0}
+.cal .mes{font:900 34px Redonda,sans-serif;color:#5b6b62;padding:4px 0 18px}
+.cal.breve .num{font-size:64px;line-height:1;padding:24px 10px 22px}
+/* final */
+#fim{position:absolute;inset:0;display:none;text-align:center}
+#fim .a{position:absolute;left:0;right:0;top:640px;font:800 64px Redonda,sans-serif;opacity:.92}
+#fim .b{position:absolute;left:0;right:0;top:740px;font:900 120px Redonda,sans-serif}
+#fim img{position:absolute;left:150px;width:780px;top:900px;filter:drop-shadow(0 0 40px rgba(200,245,75,.35))}
+#fim .zapbt{position:absolute;left:50%;top:1250px;display:flex;align-items:center;gap:20px;padding:26px 46px;border-radius:70px;background:#25D366;color:#fff;font:900 62px Redonda,sans-serif;white-space:nowrap;box-shadow:0 20px 60px rgba(37,211,102,.4)}
+#fim .zapbt svg{width:58px;height:58px}
+#fim .insta{position:absolute;left:0;right:0;top:1405px;font:800 46px Redonda,sans-serif;color:var(--creme)}
+#fim .breve{position:absolute;left:50%;top:1500px;padding:14px 34px;border-radius:40px;border:4px solid var(--lima);color:var(--lima);font:900 40px Redonda,sans-serif;white-space:nowrap}
+.rodape{position:absolute;left:0;right:0;bottom:56px;text-align:center;font:600 27px Inter,sans-serif;color:rgba(255,247,230,.6);z-index:8}
+.coral-bg .rodape{color:rgba(7,59,38,.75)}
+#part{position:absolute;inset:0;z-index:4;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
+#grao{position:absolute;inset:0;z-index:31;opacity:.1;mix-blend-mode:overlay;pointer-events:none;background-size:300px}
+#vinheta{position:absolute;inset:0;z-index:29;pointer-events:none;background:radial-gradient(80% 62% at 50% 50%,transparent 55%,rgba(0,0,0,.45))}
+/* modo POV: o vídeo num monitor, num quarto escuro */
+#sala,#teclado,#legPov{display:none}
+.pov #sala{display:block;position:absolute;inset:-80px}
+.pov #monitor{border:16px solid #060606;border-radius:14px;box-shadow:0 0 0 2px #1a1a1a}
+.pov #teclado{display:grid;position:absolute;left:40px;top:1610px;width:1100px;grid-template-columns:repeat(15,1fr);gap:12px;transform:perspective(900px) rotateX(62deg) rotateZ(-8deg);transform-origin:50% 0}
+.pov #teclado b{height:52px;border-radius:9px;background:#0b0b0b;box-shadow:inset 0 -6px 0 #000}
+.pov #legPov{display:block;position:absolute;left:60px;right:60px;top:150px;text-align:center;font:800 54px/1.15 Inter,sans-serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 2px #000;z-index:40}
+</style>
+</head>
+<body>
+<div id="palco"><div id="cam">
+  <div id="sala"></div>
+  <div id="teclado"></div>
+  <div id="monitor"><div id="mundo">
+    <div id="fundo"></div>
+    <canvas id="part" width="1080" height="1920"></canvas>
+    <div id="cena">
+      <div id="frases"></div>
+
+      <div id="cel3d"><div id="cel"><div id="tela"><div id="ilha"></div>
+        <div id="status"><b>9:41</b><span>
+          <svg width="28" height="18" viewBox="0 0 34 22" fill="#fff"><rect x="0" y="14" width="6" height="8" rx="1.5"/><rect x="9" y="10" width="6" height="12" rx="1.5"/><rect x="18" y="5" width="6" height="17" rx="1.5"/><rect x="27" y="0" width="6" height="22" rx="1.5"/></svg>
+          <svg width="44" height="21" viewBox="0 0 54 26"><rect x="1" y="1" width="46" height="24" rx="7" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><rect x="5" y="5" width="34" height="16" rx="4" fill="#fff"/><rect x="50" y="8" width="3" height="10" rx="1.5" fill="#fff" fill-opacity=".5"/></svg></span></div>
+        <div class="tl" id="tSplash"><img src="../logo/a-icone.svg" alt=""><div class="splash-nome">Lá em Casa</div><div class="pontos"><b></b><b></b><b></b></div></div>
+        <div class="tl" id="tHero"><img id="imHero" src="telas/longa.png" alt=""></div>
+        <div class="tl" id="tCard"><img id="imCard" src="telas/longa.png" alt=""></div>
+        <div class="tl" id="tSabor"><img src="telas/sabor.png" alt=""></div>
+        <div class="tl" id="tPedido"><img src="telas/pedido2.png" alt=""></div>
+        <div class="tl" id="tZap"><div class="zcab"><img src="../logo/a-icone.svg" alt=""><div>Lá em Casa<small>Comida Caseira</small></div></div><div class="zmsg" id="zmsg"></div></div>
+        <div class="tl" id="tSplash2"><img src="../logo/a-icone.svg" alt=""><div class="splash-nome">Lá em Casa</div><div class="selo-breve">SITE EM BREVE</div></div>
+        <div id="reflexo"></div><div id="toque"></div>
+      </div></div></div>
+
+      <!-- selos -->
+      <div class="chip" id="chNovo" style="left:640px;top:700px"><i><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/></svg></i>Novo!</div>
+      <div class="pilula" id="plBreve" style="top:500px"><b></b>EM BREVE</div>
+      <div class="cal" id="calData" style="left:50px;top:1010px"><div class="topo">SÁBADO</div><div class="num">09</div><div class="mes">JAN</div></div>
+      <div class="chip" id="chAlmoco" style="left:650px;top:880px"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div>11h<small>almoço</small></div></div>
+      <div class="chip" id="chNoite" style="left:690px;top:1240px"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div>18h<small>noite</small></div></div>
+      <div class="chip" id="chPote" style="left:40px;top:1060px"><i><svg viewBox="0 0 24 24"><path d="M4 10h16v4a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-4z"/><path d="M2 10h20M9 6.5c0-1.2 1-1.2 1-2.5M14 6.5c0-1.2 1-1.2 1-2.5"/></svg></i>Feito na hora</div>
+      <div class="chip" id="chSabor" style="left:650px;top:1440px"><i><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></i>Escolhe o sabor</div>
+      <div class="chip" id="chSacola" style="left:40px;top:960px"><i><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i><div>2 itens<small>no pedido</small></div></div>
+      <div class="chip zap" id="chZap" style="left:560px;top:1380px"><i><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 19l-4 1z"/><path d="M9 11.5l2 2 4-4"/></svg></i><div>Pedido pronto<small>no WhatsApp ✓✓</small></div></div>
+      <div class="chip" id="chRetira" style="left:40px;top:930px"><i><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i>Somente retirada</div>
+      <div class="chip" id="chLocal" style="left:560px;top:1430px"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></i><div>Jd. Esperança<small>Conchal-SP</small></div></div>
+      <div class="cal breve" id="calBreve" style="left:770px;top:1250px"><div class="topo">SITE NOVO</div><div class="num">EM<br>BREVE</div></div>
+      <div class="chip zap" id="chFone" style="left:40px;top:1420px"><i><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 19l-4 1z"/></svg></i>19 99640-8807</div>
+
+      <div id="fim">
+        <div class="a" id="fA">Pensou em comida caseira?</div>
+        <div class="b" id="fB">Chama a</div>
+        <img id="fLogo" src="../logo/a-horizontal-transparente.svg" alt="Lá em Casa Comida Caseira">
+        <div class="zapbt" id="fZap"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 19l-4 1z"/></svg>19 99640-8807</div>
+        <div class="insta" id="fInsta">@laemcasacaseira</div>
+        <div class="breve" id="fBreve">SITE EM BREVE</div>
+      </div>
+      <div class="rodape" id="rod">Imagens ilustrativas · Somente retirada</div>
+    </div>
+    <div id="vinheta"></div><div id="grao"></div><div id="flash"></div>
+  </div></div>
+</div>
+<div id="legPov">POV: o cardápio da Lá em Casa<br>vai virar site…</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eOut5 = x => 1 - Math.pow(1 - x, 5);
+const eIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const mola = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(10 * x);   // entrada com "mola"
+const POV = new URLSearchParams(location.search).has("pov");
+if (POV) document.body.classList.add("pov");
+
+/* ---------- roteiro ---------- */
+// cada cena: início, fim, fundo, frases [início, texto (*palavra-chave*), classe]
+const CENAS = [
+  { a: 0,    b: 2.8,  f: "coral",  L: [[.3, "Abri o cardápio"], [.85, "da *Lá em Casa*…"]] },
+  { a: 2.8,  b: 5.4,  f: "escuro", L: [[3.0, "e o cardápio"], [3.5, "virou *SITE!*", "grande"]] },
+  { a: 5.4,  b: 7.8,  f: "coral",  L: [[5.55, "Calma,"], [5.95, "ainda não tá no ar!"]] },
+  { a: 7.8,  b: 10.8, f: "escuro", L: [[8.0, "Especial do Chef"], [8.45, "com *dia e hora*"]] },
+  { a: 10.8, b: 14.6, f: "escuro", L: [[10.95, "no cardápio tem", "peq"]], troca: [[11.25, "*Dobradinha*"], [11.95, "*Batata recheada*"], [12.65, "de *Strogonoff*"], [13.3, "de *Molho queijo*"], [13.95, "ou *Especial do Chef*"]] },
+  { a: 14.6, b: 17.4, f: "coral",  L: [[14.8, "Monta o pedido"], [15.3, "e manda no *zap*"]] },
+  { a: 17.4, b: 20.2, f: "escuro", L: [[17.55, "Sem app,"], [17.95, "sem cadastro,"], [18.45, "é só *retirar!*"]] },
+  { a: 20.2, b: 23.0, f: "coral",  L: [[20.35, "Mas segura a fome:"], [20.85, "o site chega"], [21.35, "*EM BREVE!*", "grande"]] },
+  { a: 23.0, b: 25.8, f: "escuro", L: [[23.15, "Enquanto isso,"], [23.6, "o pedido é"], [24.05, "pelo *WhatsApp*"]] },
+  { a: 25.8, b: 30.6, f: "escuro", L: [] },
+];
+const TELAS = [[0, "tSplash"], [2.8, "tHero"], [7.8, "tCard"], [10.8, "tSabor"], [14.6, "tPedido"], [16.45, "tZap"], [20.2, "tSplash2"], [23.0, "tZap"]];
+// selos: id, entra, sai
+const SELOS = [["chNovo", 3.95, 5.4], ["plBreve", 6.6, 7.8], ["calData", 8.75, 10.8], ["chAlmoco", 9.05, 10.8], ["chNoite", 9.35, 10.8],
+  ["chPote", 11.4, 14.6], ["chSabor", 12.1, 14.6], ["chSacola", 15.1, 17.4], ["chZap", 16.6, 17.4], ["chRetira", 18.0, 20.2], ["chLocal", 18.55, 20.2],
+  ["calBreve", 21.55, 23.0], ["chFone", 24.5, 25.8]];
+const VIRADAS = CENAS.slice(1).map(c => c.a);           // cortes em "chicote"
+const TOQUES = [[2.1, .5, .62], [16.15, .52, .93]];       // instante, x e y relativos na tela
+
+let MSG = "";
+window.prontoMSG = m => { MSG = m.trim(); };
+
+/* ---------- montagem ---------- */
+function palavras(txt) {   // "*x y*" vira palavras-chave
+  const out = []; let k = false;
+  for (const w of txt.split(" ")) { const ini = w.startsWith("*"), fim = w.replace(/[…!?,.:]*$/, "").endsWith("*");
+    if (ini) k = true; out.push({ w: w.replace(/\*/g, ""), k }); if (fim) k = false; }
+  return out;
+}
+const BLOCOS = CENAS.map((c, i) => {
+  const d = document.createElement("div"); d.className = "bloco"; $("frases").append(d);
+  const linhas = c.L.map(([t, txt, cls]) => ({ t, el: linha(d, txt, cls) }));
+  const trocas = (c.troca || []).map(([t, txt]) => ({ t, el: linha(d, txt, "media") }));
+  trocas.forEach(o => { o.el.style.position = "absolute"; o.el.style.left = 0; o.el.style.right = 0; o.el.style.top = "90px"; o.el.style.fontSize = "132px"; });
+  return { d, linhas, trocas };
+});
+function linha(d, txt, cls) {
+  const l = document.createElement("span"); l.className = "linha" + (cls ? " " + cls : "");
+  for (const p of palavras(txt)) { const s = document.createElement("span"); s.className = "p" + (p.k ? " k" : ""); s.textContent = p.w; l.append(s); }
+  d.append(l); return l;
+}
+function ajustar() {   // nenhuma frase passa de 980 px
+  BLOCOS.forEach(b => { b.d.style.display = "block";
+    [...b.linhas, ...b.trocas].forEach(o => { const w = o.el.scrollWidth; o.esc = w > 980 ? 980 / w : 1; });
+    b.d.style.display = "none"; });
+}
+// teclado do modo POV
+for (let i = 0; i < 60; i++) $("teclado").append(document.createElement("b"));
+// grão
+{ const c = document.createElement("canvas"); c.width = c.height = 300; const g = c.getContext("2d"), d = g.createImageData(300, 300);
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); $("grao").style.backgroundImage = `url(${c.toDataURL()})`; }
+const PART = Array.from({ length: 60 }, (_, i) => ({ x: (i * 379) % 1080, y: (i * 613) % 1920, r: 2 + (i % 4) * 1.4, v: 25 + (i * 31) % 70 }));
+
+/* ---------- quadro ---------- */
+const PX = 454 / 804;
+function quadro(t) {
+  const ci = CENAS.findIndex(c => t >= c.a && t < c.b), C = CENAS[Math.max(0, ci)];
+  const coral = C.f === "coral";
+  $("mundo").className = coral ? "coral-bg" : "escuro-bg";
+  $("fundo").style.background = coral
+    ? "radial-gradient(70% 50% at 50% 42%,#FF7A5E,#FF5A3D 55%,#E2442A)"
+    : "radial-gradient(80% 45% at 50% 30%,rgba(200,245,75,.16),transparent 70%),radial-gradient(70% 40% at 50% 100%,rgba(255,90,61,.14),transparent 70%),#03140C";
+
+  // corte em chicote: o conteúdo sai borrado para a esquerda e o próximo entra pela direita
+  let wx = 0, wb = 0;
+  for (const v of VIRADAS) { const d = t - v; if (d > -.16 && d < 0) { const k = eOut(-d / .16); wx = -(1 - k) * 700; wb = (1 - k) * 40; }
+    if (d >= 0 && d < .2) { const k = eOut5(d / .2); wx = (1 - k) * 700; wb = (1 - k) * 40; } }
+  $("cena").style.transform = `translateX(${wx}px)`; $("cena").style.filter = wb > .5 ? `blur(${wb}px)` : "none";
+  let fl = 0; for (const v of VIRADAS) { const d = t - v; if (d >= 0 && d < .18) fl = Math.max(fl, .35 * (1 - d / .18)); }
+  if (t >= 26.95 && t < 27.25) fl = Math.max(fl, .55 * (1 - (t - 26.95) / .3));
+  $("flash").style.opacity = fl;
+
+  // frases
+  BLOCOS.forEach((b, i) => { const c = CENAS[i], on = i === ci; b.d.style.display = on ? "block" : "none"; if (!on) return;
+    const saida = pr(t, c.b - .22, c.b - .02);
+    b.d.style.filter = saida > 0 ? `blur(${saida * 16}px)` : "none"; b.d.style.opacity = 1 - saida;
+    b.linhas.forEach(o => anima(o, t, o.t, true));
+    b.trocas.forEach((o, j) => { const prox = b.trocas[j + 1]; const fora = prox ? pr(t, prox.t - .12, prox.t) : 0;
+      anima(o, t, o.t, !prox || t < prox.t); if (fora > 0 && prox && t < prox.t) { o.el.style.opacity = 1 - fora; o.el.style.filter = `blur(${fora * 18}px)`; o.el.style.transform += ` translateY(${-fora * 50}px)`; } });
+  });
+
+  // celular
+  const cel = $("cel"), ativo = t < 26.4;
+  $("cel3d").style.display = ativo ? "block" : "none";
+  if (ativo) {
+    const ent = mola(pr(t, .05, .9)), sai = eIO(pr(t, 25.8, 26.35));
+    const ry = -13 + 6 * Math.sin(t * .55), rx = 6 + 2.5 * Math.sin(t * .8 + 1), bob = Math.sin(t * 1.3) * 12;
+    let dy = (1 - ent) * 1100 + bob - sai * 1300, esc = 1 + sai * .1, rz = Math.sin(t * .4) * 1.5 - sai * 10;
+    // nas cenas com frase de três linhas o celular desce um pouco
+    const baixo = (t >= 17.4 && t < 20.2) || (t >= 20.2 && t < 23) || (t >= 23 && t < 25.8) ? 90 : 0;
+    cel.style.transform = `translateY(${dy + baixo}px) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${esc})`;
+    telas(t);
+  }
+
+  // selos
+  for (const [id, a, b] of SELOS) { const el = $(id), on = t >= a && t < b; el.style.display = on ? (el.classList.contains("cal") ? "block" : "flex") : "none"; if (!on) continue;
+    const k = mola(pr(t, a, a + .55)), sai = pr(t, b - .2, b - .02), flut = Math.sin(t * 1.6 + a) * 10;
+    const base = id === "plBreve" ? "translateX(-50%) " : "";
+    const gira = el.classList.contains("cal") ? (1 - k) * -30 + Math.sin(t * 1.2) * 4 : Math.sin(t * 1.1 + a) * 2;
+    el.style.transform = `${base}translateY(${flut + (1 - k) * 60}px) scale(${.3 + .7 * k}) rotate(${gira}deg)`; el.style.opacity = cl(k * 3) * (1 - sai);
+    if (id === "plBreve") el.querySelector("b").style.opacity = .35 + .65 * (.5 + .5 * Math.sin(t * 9)); }
+
+  // final
+  const fim = $("fim"); fim.style.display = t >= 25.8 ? "block" : "none";
+  if (t >= 25.8) { sobe($("fA"), t, 26.0); sobe($("fB"), t, 26.5);
+    { const k = mola(pr(t, 26.95, 27.6)); const l = $("fLogo"); l.style.opacity = cl(k * 3); l.style.transform = `scale(${.6 + .4 * k})`; }
+    sobe($("fZap"), t, 27.6, "translateX(-50%) "); sobe($("fInsta"), t, 27.9); sobe($("fBreve"), t, 28.2, "translateX(-50%) "); }
+  { const r = $("rod"); r.textContent = t >= 25.8 ? "Imagens ilustrativas · Somente retirada · Conchal-SP" : t >= 14.6 && t < 17.4 ? "Mensagem de exemplo · você confere antes de enviar" : "Prévia do site · Imagens ilustrativas"; }
+
+  // partículas
+  const g = $("part").getContext("2d"); g.clearRect(0, 0, 1080, 1920);
+  g.fillStyle = coral ? "rgba(255,247,230,.35)" : "rgba(200,245,75,.28)";
+  for (const p of PART) { const y = ((p.y - t * p.v) % 1920 + 1920) % 1920; g.beginPath(); g.arc(p.x + Math.sin(t * .7 + p.y) * 24, y, p.r, 0, 7); g.fill(); }
+
+  const fq = Math.floor(t * 30); $("grao").style.backgroundPosition = `${(fq * 137) % 300}px ${(fq * 211) % 300}px`;
+  if (POV) pov(t, coral);
+}
+
+function anima(o, t, a, visivel) {
+  const ws = o.el.children, esc = o.esc || 1; o.el.style.display = t >= a && visivel ? "block" : "none";
+  o.el.style.transform = `scale(${esc})`; o.el.style.opacity = 1; o.el.style.filter = "none";
+  [...ws].forEach((w, i) => { const k = eOut5(pr(t, a + i * .09, a + i * .09 + .32));
+    w.style.transform = `translateY(${(1 - k) * 46}px) scale(${1 + (1 - k) * .25})`; w.style.filter = k < .99 ? `blur(${(1 - k) * 12}px)` : "none"; w.style.opacity = cl(k * 2.5); });
+}
+function sobe(el, t, a, base = "") { const k = eOut5(pr(t, a, a + .4)); el.style.opacity = cl(k * 2.5);
+  el.style.transform = `${base}translateY(${(1 - k) * 60}px)`; el.style.filter = k < .99 ? `blur(${(1 - k) * 12}px)` : "none"; }
+
+function telas(t) {
+  let atual = 0; TELAS.forEach(([a], i) => { if (t >= a) atual = i; });
+  const ops = {};
+  TELAS.forEach(([a, id], i) => { const op = i === atual ? cl((t - a) / .25 + (i === 0 ? 1 : 0)) : i === atual - 1 ? 1 - cl((t - TELAS[atual][0]) / .25) : 0;
+    ops[id] = Math.max(ops[id] || 0, op); });
+  for (const [id, op] of Object.entries(ops)) { const el = $(id); el.style.opacity = op; el.style.filter = op > 0 && op < 1 ? `blur(${(1 - op) * 10}px)` : "none"; }
+  // rolagens
+  $("imHero").style.transform = `translateY(${-eIO(pr(t, 3.2, 5.2)) * 180}px)`;
+  $("imCard").style.transform = `translateY(${-(2560 * PX) - eIO(pr(t, 8.0, 10.6)) * 300}px)`;
+  // pontinhos do splash
+  [...document.querySelectorAll(".pontos b")].forEach((b, i) => b.style.opacity = .3 + .7 * (Math.sin(t * 7 - i * .9) > .3 ? 1 : 0));
+  // conversa: digitando
+  const ini = t < 20 ? 16.6 : 23.1, fimT = ini + 1.4, n = Math.floor(eIO(pr(t, ini, fimT)) * MSG.length), m = $("zmsg");
+  m.textContent = MSG.slice(0, n);
+  if (n < MSG.length) { const c = document.createElement("span"); c.className = "cursor"; m.append(c); }
+  else { const s = document.createElement("small"); s.textContent = "9:41 ✓✓"; m.append(s); }
+  // toque
+  const tq = $("toque"); let vis = false;
+  for (const [a, x, y] of TOQUES) if (t >= a && t < a + .45) { const p = pr(t, a, a + .45); vis = true;
+    tq.style.left = 13 + x * 454 + "px"; tq.style.top = 13 + y * 990 + "px"; tq.style.transform = `scale(${.5 + .7 * eOut(p)})`; tq.style.opacity = 1 - p * p; }
+  tq.style.display = vis ? "block" : "none";
+}
+
+function pov(t, coral) {
+  // câmera na mão diante de um monitor em pé, quarto iluminado pela tela
+  const m = $("monitor");
+  const dx = Math.sin(t * .5) * 14 + Math.sin(t * 1.9) * 4, dy = Math.cos(t * .4) * 10 + Math.sin(t * 2.3) * 3;
+  m.style.transform = `translate(${dx + 40}px,${dy + 90}px) perspective(2600px) rotateY(${-17 + Math.sin(t * .3) * 2}deg) rotateX(${3 + Math.sin(t * .45)}deg) rotateZ(${-1.5 + Math.sin(t * .7) * .5}deg) scale(.72)`;
+  const cor = coral ? "255,80,55" : "120,200,70", forca = coral ? .55 : .22;
+  $("sala").style.background = `radial-gradient(55% 45% at 52% 48%,rgba(${cor},${forca}),transparent 70%),radial-gradient(40% 30% at 85% 10%,rgba(${cor},${forca * .6}),transparent 70%),#050505`;
+  m.style.boxShadow = `0 0 0 2px #1a1a1a,0 0 180px rgba(${cor},${forca * .9})`;
+  [...$("teclado").children].forEach((b, i) => b.style.boxShadow = `inset 0 -6px 0 #000,0 0 ${coral ? 14 : 6}px rgba(${cor},${(coral ? .5 : .25) * (.6 + .4 * Math.sin(i + t))})`);
+  $("cam").style.transform = `rotate(${Math.sin(t * .6) * .6}deg) scale(1.03)`;
+}
+
+window.quadro = quadro;
+document.fonts.ready.then(() => { ajustar(); quadro(0); window.PRONTO = true; });
+</script>
+</body>
+</html>

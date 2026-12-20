@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca de componentes — Lá em Casa Comida Caseira</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="logo/a-icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/lae.css">
+<style>
+  /* Só para o catálogo — não faz parte da biblioteca */
+  body{padding:0}
+  .doc{display:grid;grid-template-columns:240px 1fr;gap:40px;max-width:1280px;margin:0 auto;padding:0 20px}
+  .doc nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0}
+  .doc nav a{display:flex;align-items:center;min-height:36px;color:var(--suave);font-size:.92rem;border-radius:8px;padding:0 10px}
+  .doc nav a:hover{color:#fff;background:rgba(255,255,255,.05)}
+  .doc nav .grupo{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--apagado);margin:18px 10px 6px}
+  @media (max-width:900px){.doc{grid-template-columns:1fr}.doc nav{position:static;max-height:none;display:none}}
+  .doc main{padding:28px 0 120px;min-width:0}
+  .abre{border:1px solid var(--linha);border-radius:var(--raio-lg);padding:40px;background:radial-gradient(80% 120% at 0% 0%,rgba(95,174,13,.16),transparent 60%),var(--bg2);display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+  .abre img{width:300px;max-width:100%}
+  .abre h1{margin:8px 0 10px;max-width:none;font-size:clamp(2rem,4vw,3rem)}
+  .abre p{color:var(--suave);margin:0;max-width:56ch}
+  .sec{padding-top:72px}
+  .sec > h2{margin:12px 0 6px}
+  .sec > p.desc{color:var(--suave);max-width:70ch;margin:0 0 24px}
+  .comp{border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden;margin-bottom:22px;background:var(--bg2)}
+  .comp-cab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--linha)}
+  .comp-cab h3{margin:0;font-weight:500;font-size:1.12rem}
+  .comp-cab p{margin:2px 0 0;color:var(--suave);font-size:.9rem;max-width:70ch}
+  .palco{padding:28px 22px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;position:relative;background:var(--bg)}
+  .palco.claro{background:var(--creme, #FFF6E5)}
+  .palco.coluna{flex-direction:column;align-items:stretch}
+  .palco.estreito > *{max-width:480px;width:100%}
+  .regras{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--linha)}
+  .regras > div{padding:14px 20px;font-size:.9rem;color:#C9D1C3}
+  .regras > div + div{border-left:1px solid var(--linha)}
+  .regras b{display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+  .regras .sim b{color:var(--lima)} .regras .nao b{color:#FF8A80}
+  .regras ul{margin:0;padding-left:18px}
+  @media (max-width:700px){.regras{grid-template-columns:1fr}.regras > div + div{border-left:0;border-top:1px solid var(--linha)}}
+  details.codigo{border-top:1px solid var(--linha)}
+  details.codigo summary{cursor:pointer;padding:12px 20px;font-family:var(--mono);font-size:.78rem;color:var(--suave);min-height:44px;display:flex;align-items:center}
+  details.codigo pre{margin:0;padding:16px 20px;overflow:auto;background:#050705;font:13px/1.55 var(--mono);color:#DCE7D2;max-height:420px}
+  .copiar{margin:0 20px 14px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linha2);background:none;font-size:.85rem}
+  .cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+  .cor{border:1px solid var(--linha);border-radius:16px;overflow:hidden;background:var(--bg2)}
+  .cor i{display:block;height:78px}
+  .cor div{padding:10px 12px;font-size:.85rem}
+  .cor code{font-family:var(--mono);font-size:.78rem;color:var(--suave)}
+  .cor small{display:block;color:var(--suave);margin-top:4px}
+  .escala > div{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--linha);padding:12px 0}
+  .escala code{font-family:var(--mono);font-size:.75rem;color:var(--suave);min-width:180px}
+  .tok{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+  .tok figure{margin:0;text-align:center;font-family:var(--mono);font-size:.72rem;color:var(--suave)}
+  .tok .q{background:var(--lima);margin:0 auto 8px}
+  .tom{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .tom div{border:1px solid var(--linha);border-radius:16px;padding:16px;background:var(--bg2);font-size:.93rem}
+  .tom b{display:block;margin-bottom:6px;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+  .tom .s b{color:var(--lima)} .tom .n b{color:#FF8A80}
+  .demo-barra .barra, .demo-barra .chat-fab{position:static;transform:none;visibility:visible}
+  .demo-dlg{border:1px solid var(--linha2);border-radius:26px;max-width:520px;width:100%;background:#0C110D;overflow:hidden}
+  .demo-toast .toast{position:static;transform:none;opacity:1}
+</style>
+</head>
+<body>
+<div class="doc">
+  <nav aria-label="Índice da biblioteca" id="indice"></nav>
+  <main>
+    <header class="abre">
+      <img src="logo/a-horizontal-transparente.svg" alt="Lá em Casa Comida Caseira">
+      <div>
+        <span class="eyebrow esc"><span class="estrela" aria-hidden="true"></span> Biblioteca de componentes · v1</span>
+        <h1>Como o Lá em Casa aparece na tela</h1>
+        <p>Tudo que o site e o cardápio usam: cores, letras, espaçamentos, logo e componentes prontos. Cada peça mostra o resultado ao vivo, o código para copiar e as regras de uso. Os estilos ficam em <code>css/lae.css</code>, o mesmo arquivo do site; mude lá e tudo muda junto.</p>
+      </div>
+    </header>
+
+    <!-- ================= FUNDAMENTOS ================= -->
+    <section class="sec" id="principios" data-grupo="Fundamentos" data-titulo="Princípios">
+      <span class="mono">Fundamentos</span>
+      <h2>Princípios</h2>
+      <p class="desc">Antes do visual, a regra da casa: <b>honestidade com o cliente</b>. São os mesmos cuidados que evitam multa por LGPD e por propaganda enganosa.</p>
+      <div class="tom">
+        <div class="s"><b>Sempre</b>Preço só quando existe. Se não tem, escreva "Valor a confirmar no WhatsApp".</div>
+        <div class="s"><b>Sempre</b>Foto que não é do prato real leva "Imagem ilustrativa".</div>
+        <div class="s"><b>Sempre</b>Somente retirada aparece em destaque, antes do cliente pedir.</div>
+        <div class="s"><b>Sempre</b>IA se apresenta como IA, com aviso antes da conversa.</div>
+        <div class="n"><b>Nunca</b>Depoimento, nota ou "mais pedido" inventados.</div>
+        <div class="n"><b>Nunca</b>Urgência falsa: "últimas unidades", contagem regressiva.</div>
+        <div class="n"><b>Nunca</b>Script, fonte ou pixel de outro site sem atualizar a política de privacidade.</div>
+        <div class="n"><b>Nunca</b>Texto cinza-claro pequeno sobre foto. Contraste mínimo 4,5:1.</div>
+      </div>
+    </section>
+
+    <section class="sec" id="cores" data-grupo="Fundamentos" data-titulo="Cores">
+      <span class="mono">Fundamentos</span>
+      <h2>Cores</h2>
+      <p class="desc">Fundo quase preto com um toque de verde, para a comida brilhar. O <b>lima</b> é a cor de ação; o <b>vermelho</b> vem do telhado e marca avisos e a marca; o <b>amarelo</b> é para datas. Use as variáveis, nunca o código da cor solto.</p>
+      <div class="cores" id="listaCores"></div>
+    </section>
+
+    <section class="sec" id="tipografia" data-grupo="Fundamentos" data-titulo="Tipografia">
+      <span class="mono">Fundamentos</span>
+      <h2>Tipografia</h2>
+      <p class="desc">Inter Display nos títulos e Inter no texto, guardadas na pasta <code>fonts/</code> do próprio site (licença livre OFL; nada vem do Google). Mono maiúscula só nas etiquetas de data e categoria.</p>
+      <div class="escala">
+        <div><code>h1 · Inter Display 300 · clamp 2.3–4.6rem</code><span style="font-family:var(--display);font-weight:300;font-size:2.6rem;letter-spacing:-.045em;line-height:1">Comida de casa</span></div>
+        <div><code>h2 · Inter Display 300 · clamp 2–3.2rem</code><span style="font-family:var(--display);font-weight:300;font-size:2rem;letter-spacing:-.04em">Cardápio</span></div>
+        <div><code>h3 prato · 500 · 1.45rem</code><span style="font-weight:500;font-size:1.45rem;letter-spacing:-.02em">Dobradinha com arroz</span></div>
+        <div><code>texto · 400 · 1rem</code><span>Monte seu pedido aqui e retire quentinho.</span></div>
+        <div><code>suave · --suave</code><span style="color:var(--suave)">Batata recheada servida no pote.</span></div>
+        <div><code>.mono · etiqueta</code><span class="mono">Almoço · Somente retirada</span></div>
+        <div><code>destaque · em (peso, não cor)</code><span style="font-family:var(--display);font-weight:300;font-size:1.8rem;letter-spacing:-.04em">feita pelo <em style="font-style:normal;font-weight:500;color:#fff">Chef</em></span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="espacos" data-grupo="Fundamentos" data-titulo="Espaço e cantos">
+      <span class="mono">Fundamentos</span>
+      <h2>Espaço e cantos</h2>
+      <p class="desc">Espaços de 4 em 4 px, crescendo. Cantos sempre arredondados: pílula para botões, 22 px para cards, 30 px para blocos grandes.</p>
+      <div class="tok" id="listaEsp"></div>
+      <div class="tok" id="listaRaio" style="margin-top:28px"></div>
+    </section>
+
+    <section class="sec" id="marca" data-grupo="Fundamentos" data-titulo="Logo">
+      <span class="mono">Fundamentos</span>
+      <h2>Logo</h2>
+      <p class="desc">Proposta A escolhida. Arquivos em <code>logo/</code>, em vetor (nítidos em qualquer tamanho).</p>
+      <div class="comp">
+        <div class="palco" style="gap:24px">
+          <img src="logo/a-escuro.svg" alt="Logo horizontal, fundo escuro" style="height:120px">
+          <img src="logo/a-claro.svg" alt="Logo horizontal, fundo claro" style="height:120px">
+          <img src="logo/a-icone.svg" alt="Ícone" style="height:96px">
+          <img src="logo/a-icone.svg" alt="Ícone em círculo (avatar)" style="height:64px;border-radius:50%">
+          <img src="logo/a-icone.svg" alt="Ícone pequeno" style="height:24px">
+        </div>
+        <div class="regras">
+          <div class="sim"><b>Faça</b><ul><li><code>a-escuro.svg</code> em fundo escuro, <code>a-claro.svg</code> em fundo creme.</li><li><code>a-icone.svg</code> para avatar do Instagram, favicon, adesivo do pote.</li><li>Respiro em volta de pelo menos a altura da chaminé.</li><li>Tamanho mínimo: ícone 24 px; logo horizontal 120 px de largura.</li></ul></div>
+          <div class="nao"><b>Não faça</b><ul><li>Esticar, girar ou trocar as cores.</li><li>Pôr sobre foto sem uma faixa escura atrás.</li><li>Usar o logo antigo em JPG em material novo.</li><li>Recriar o nome com outra fonte.</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMPONENTES ================= -->
+    <div id="componentes"></div>
+  </main>
+</div>
+
+<!--
+  Cada <template> abaixo é um componente: o catálogo mostra o resultado ao vivo e o código.
+  data-grupo, data-titulo, data-desc, data-sim, data-nao (itens separados por |), data-palco (classes extras)
+-->
+<div hidden id="modelos">
+
+<template data-grupo="Base" data-titulo="Botão pílula" data-desc="Ação principal. Texto curto + seta num círculo. Um por área, no máximo dois." data-sim="Verbo claro: Ver cardápio, Encomendar, Enviar pedido|Em fundo escuro, sempre a versão clara" data-nao="Dois botões pílula lado a lado|Texto longo que quebra linha">
+<a class="pill" href="#cardapio">Ver cardápio <span class="seta" aria-hidden="true">→</span></a>
+<button class="pill" type="button">Encomendar <span class="seta" aria-hidden="true">+</span></button>
+<button class="pill lima" type="button">Enviar pedido pelo WhatsApp <span class="seta" aria-hidden="true">→</span></button>
+<button class="pill" type="button" disabled>Encerrado <span class="seta" aria-hidden="true">–</span></button>
+</template>
+
+<template data-grupo="Base" data-titulo="Ações secundárias" data-desc="Para o que é importante, mas não é o principal: link sublinhado, botão neutro e o botão do topo." data-sim="Ao lado de um botão pílula|Link que abre outro app (WhatsApp, mapa)" data-nao="Como única ação da tela">
+<a class="link-sub" href="#">Falar no WhatsApp</a>
+<button class="btn-neutro" type="button">Agora não</button>
+<a class="btn-pedir" href="#cardapio"><span class="pt" aria-hidden="true"></span>Pedir</a>
+<a class="ver-todos" href="#">Próximos pratos no Instagram →</a>
+</template>
+
+<template data-grupo="Base" data-titulo="Eyebrow e etiqueta" data-desc="Eyebrow abre uma seção (com o ponto lima). A etiqueta mono dá contexto: período, data, hora." data-sim="Um eyebrow por seção|Etiqueta mono acima do nome do prato" data-nao="Frases longas em mono maiúsculo">
+<span class="eyebrow esc"><span class="estrela" aria-hidden="true"></span> Especiais</span>
+<span class="eyebrow" style="background:rgba(6,9,7,.6)"><span class="estrela" aria-hidden="true"></span> Conchal – SP · Somente retirada</span>
+<span class="mono">Noite · Retirada · Sáb 09/01 · 18h</span>
+</template>
+
+<template data-grupo="Base" data-titulo="Chip de data" data-desc="Fica sobre a foto do prato e diz quando ele sai. O ponto muda de cor sozinho: amarelo (em breve), lima (hoje/agora), cinza (encerrado)." data-palco="foto-fundo" data-sim="Gerado pelo dia e horário do prato" data-nao="Escrever a data à mão fora do cardápio">
+<span class="chip" style="position:static"><span class="pt" aria-hidden="true"></span>sáb 09/01 · a partir das 11h</span>
+<span class="chip hoje" style="position:static"><span class="pt" aria-hidden="true"></span>Saindo agora</span>
+<span class="chip fim" style="position:static"><span class="pt" aria-hidden="true"></span>Encerrado</span>
+<span class="ilustr" style="position:static">Imagem ilustrativa</span>
+</template>
+
+<template data-grupo="Base" data-titulo="Campo de texto e erro" data-desc="Rótulo sempre visível em cima. Erro aparece logo abaixo, em texto, sem depender só da cor." data-palco="coluna estreito" data-sim="Marcar obrigatório com *|Erro com role=&quot;alert&quot;" data-nao="Usar só o placeholder como rótulo|Pedir CPF, endereço ou cartão">
+<div>
+  <label class="campo" for="exNome">Nome para retirada <span class="obrig" aria-hidden="true">*</span></label>
+  <input type="text" id="exNome" placeholder="Ex.: Maria" aria-invalid="true" aria-describedby="exErro">
+  <p id="exErro" class="erro" role="alert">Escreva seu nome para a retirada.</p>
+</div>
+</template>
+
+<template data-grupo="Base" data-titulo="Nota" data-desc="Explica o que vai acontecer, antes de acontecer. Borda lima à esquerda." data-palco="coluna estreito" data-sim="Antes de abrir o WhatsApp|Para avisar que o valor é confirmado depois" data-nao="Para propaganda">
+<p class="nota">Ao tocar no botão, o <b>WhatsApp abre com a mensagem pronta</b>. Nada é enviado até você mesmo tocar em “enviar” lá.</p>
+</template>
+
+<template data-grupo="Cardápio" data-titulo="Card de prato" data-desc="O coração do cardápio. Foto 16:10 com chip de data e selo ilustrativo, etiqueta mono, nome, descrição, preço (ou 'a confirmar') e botão." data-palco="coluna estreito" data-sim="Descrição só com o que é certo|Preço null mostra 'Valor a confirmar'" data-nao="Inventar ingredientes pela foto|Esconder que é só retirada">
+<article class="prato">
+  <div class="foto">
+    <img src="img/dobradinha.jpg" alt="Dobradinha com arroz">
+    <span class="chip"><span class="pt" aria-hidden="true"></span>sáb 09/01 · a partir das 11h</span>
+    <span class="ilustr">Imagem ilustrativa</span>
+  </div>
+  <div class="corpo">
+    <div>
+      <span class="mono">Almoço · Somente retirada</span>
+      <h3>Dobradinha com arroz</h3>
+      <p class="desc">Dobradinha caseira acompanhada de arroz. Prato especial do almoço.</p>
+    </div>
+    <div class="rodape-prato">
+      <span class="preco confirmar">Valor a confirmar no WhatsApp</span>
+      <button class="pill" type="button" aria-label="Encomendar Dobradinha com arroz">Encomendar <span class="seta" aria-hidden="true">+</span></button>
+    </div>
+  </div>
+</article>
+</template>
+
+<template data-grupo="Cardápio" data-titulo="Escolha de sabor" data-desc="Radio de verdade (funciona com teclado e leitor de tela), dentro de fieldset com legenda. O selecionado ganha borda lima." data-palco="coluna estreito" data-sim="Detalhe do sabor em texto menor|Preço por sabor, se existir" data-nao="Pré-selecionar um sabor">
+<fieldset class="sabores">
+  <legend>Escolha o sabor</legend>
+  <label class="sabor"><input type="radio" name="exSabor" checked><span><b>Strogonoff de frango</b><small>Acompanha batata palha</small></span></label>
+  <label class="sabor"><input type="radio" name="exSabor"><span><b>Frango, bacon e brócolis</b></span></label>
+  <label class="sabor"><input type="radio" name="exSabor"><span><b>Especial do chef</b><small>Carne, molho queijo, mussarela e bacon</small></span></label>
+</fieldset>
+</template>
+
+<template data-grupo="Cardápio" data-titulo="Passo" data-desc="Explica um processo em 3 passos, com o número num círculo lima." data-sim="No máximo 3 passos|Título de 2 a 4 palavras" data-nao="Passos sem ação clara">
+<article class="passo" style="max-width:300px"><span class="n">01</span><h3>Escolha o prato</h3><p>Veja o especial do dia e, se tiver, escolha o sabor.</p></article>
+<article class="passo" style="max-width:300px"><span class="n">02</span><h3>Envie pelo WhatsApp</h3><p>O WhatsApp abre com o pedido escrito.</p></article>
+</template>
+
+<template data-grupo="Site" data-titulo="Atalhos" data-desc="Logo abaixo do topo: o que o cliente mais procura, a um toque. 4 no computador, 2 por linha no celular." data-sim="Rótulo de 1 a 2 palavras + detalhe real (número, @, horário)|Ícone de traço em lima" data-nao="Mais de 4 atalhos|Link de telefone (tel:), que falha em vários navegadores">
+<ul class="atalhos">
+  <li><a href="#"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/></svg></span><span><b>WhatsApp</b><small>(19) 99640-8807</small></span></a></li>
+  <li><a href="#"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span><b>Como chegar</b><small>Abrir no mapa</small></span></a></li>
+  <li><a href="#"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><b>Horários</b><small>sáb 09/01 · 11h</small></span></a></li>
+  <li><a href="#"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span><span><b>Instagram</b><small>@laemcasacaseira</small></span></a></li>
+</ul>
+</template>
+
+<template data-grupo="Site" data-titulo="Abas de filtro" data-desc="Filtra o cardápio por período. Aparece sozinha quando há 2 períodos ou mais." data-sim="Botões com aria-pressed|Primeira aba sempre Todos" data-nao="Abas para um item só|Esconder o prato sem a pessoa pedir">
+<div class="abas" role="group" aria-label="Filtrar cardápio">
+  <button class="aba" type="button" aria-pressed="true">Todos</button>
+  <button class="aba" type="button" aria-pressed="false">Almoço</button>
+  <button class="aba" type="button" aria-pressed="false">Noite</button>
+</div>
+</template>
+
+<template data-grupo="Site" data-titulo="Dia da agenda" data-desc="Horários de retirada gerados pelas datas dos pratos: dia grande à esquerda, itens com hora à direita." data-palco="coluna" data-sim="Selo do estado: Encomendas abertas, Hoje, Encerrado|Hora em caixa com números alinhados" data-nao="Horário de funcionamento inventado|Dia sem nenhum prato">
+<div class="agenda"><article class="ag-dia">
+  <div class="ag-data"><small>sábado</small><b>09</b><span>jan</span></div>
+  <div class="ag-corpo"><span class="chip-ag">Encomendas abertas</span>
+    <ul class="ag-itens">
+      <li><span class="ag-hora">11h</span><span class="ag-nome"><b>Dobradinha com arroz</b><small>Almoço · a partir das 11h</small></span></li>
+      <li><span class="ag-hora">18h</span><span class="ag-nome"><b>Batata recheada no pote</b><small>Noite · a partir das 18h</small></span></li>
+    </ul></div>
+</article></div>
+</template>
+
+<template data-grupo="Site" data-titulo="Pergunta frequente" data-desc="Pergunta que abre e fecha (details nativo: funciona com teclado e leitor de tela)." data-palco="coluna" data-sim="Resposta curta e verdadeira|Pergunta como o cliente falaria" data-nao="Prometer o que não é certo (entrega, prazo, sem glúten)">
+<div class="faq">
+  <details open><summary>Vocês entregam?</summary><p>Não. Atendemos somente retirada no endereço, a partir do horário de cada prato.</p></details>
+  <details><summary>Quanto custa?</summary><p>O valor é confirmado pelo WhatsApp junto com o seu pedido.</p></details>
+</div>
+</template>
+
+<template data-grupo="Pedido" data-titulo="Barra do pedido" data-desc="Aparece só quando há item no pedido, flutuando embaixo. Leva para a finalização." data-palco="demo-barra coluna estreito" data-sim="Mostrar a quantidade" data-nao="Cobrir conteúdo sem dar espaço no fim da página">
+<div class="barra ativa"><button type="button"><span><span class="qt">2</span>Finalizar pedido</span><span class="dir"><span class="seta" aria-hidden="true">→</span></span></button></div>
+</template>
+
+<template data-grupo="Pedido" data-titulo="Linha do pedido" data-desc="Item com sabor, data e valor; botões − e + de 44 px." data-palco="coluna estreito" data-sim="Rótulo acessível com o nome do prato nos botões" data-nao="Apagar sem confirmar">
+<div class="linha">
+  <div class="nome"><b>Batata recheada no pote</b><small>Especial do chef</small><small>sáb 09/01 · a partir das 18h</small><small>valor a confirmar</small></div>
+  <div class="qtd"><button type="button" aria-label="Diminuir Batata recheada no pote">−</button><span>2</span><button type="button" aria-label="Aumentar Batata recheada no pote">+</button></div>
+</div>
+</template>
+
+<template data-grupo="Pedido" data-titulo="Aviso rápido (toast)" data-desc="Confirma uma ação por 2 segundos. Dentro de uma janela aberta, aparece na própria janela." data-palco="demo-toast" data-sim="Frases de até 5 palavras" data-nao="Para erros (use o erro do campo)">
+<div class="toast" role="status">✓ Dobradinha com arroz no pedido</div>
+</template>
+
+<template data-grupo="Pedido" data-titulo="Janela (diálogo)" data-desc="Para pedido, política e chat. Cabeçalho fixo com título e fechar; Esc e toque fora fecham." data-palco="coluna" data-sim="Ação principal fixa no rodapé da janela" data-nao="Janela dentro de janela">
+<div class="demo-dlg">
+  <div class="dlg-cab" style="position:static"><h2>Meu pedido</h2><button class="fechar" type="button" aria-label="Fechar">×</button></div>
+  <div class="dlg-corpo"><div class="total" style="margin:0"><span>Total</span><span>a confirmar</span></div></div>
+</div>
+</template>
+
+<template data-grupo="Atendente IA" data-titulo="Botão do atendente" data-desc="Só aparece quando o atendente está ligado. Sobe sozinho quando a barra do pedido aparece." data-palco="demo-barra" data-sim="Dizer que é atendente virtual" data-nao="Abrir sozinho|Fingir ser uma pessoa">
+<button class="chat-fab" type="button"><span class="pt" aria-hidden="true"></span>Dúvidas? Atendente virtual</button>
+</template>
+
+<template data-grupo="Atendente IA" data-titulo="Aviso antes da conversa" data-desc="Obrigatório. Nada é enviado antes de 'Começar conversa'. 'Agora não' tem o mesmo peso." data-palco="coluna estreito" data-sim="Dizer quem recebe os dados (Anthropic, EUA)|Link para a política" data-nao="Pular o aviso|Esconder 'Agora não'">
+<div class="chat-aviso demo-dlg">
+  <span class="ia-selo"><span class="estrela" aria-hidden="true"></span>ASSISTENTE COM IA</span>
+  <h3>Você vai conversar com uma inteligência artificial, não com uma pessoa.</h3>
+  <p>Ela pode errar: preço, ingredientes e disponibilidade só valem depois de confirmados no WhatsApp.</p>
+  <div class="botoes"><button class="pill" type="button">Começar conversa <span class="seta" aria-hidden="true">→</span></button><button class="btn-neutro" type="button">Agora não</button></div>
+</div>
+</template>
+
+<template data-grupo="Atendente IA" data-titulo="Conversa" data-desc="Balões: IA à esquerda, cliente à direita (claro). Sugestões viram botões que o cliente toca para pôr no pedido. Mensagem de apoio em amarelo." data-palco="coluna estreito" data-sim="A IA sugere, o cliente decide" data-nao="Adicionar ao pedido sem toque do cliente">
+<div class="chat-log" style="padding:0">
+  <div class="msg ia">Oi! Sou o atendente virtual (uma IA). O que você quer saber?</div>
+  <div class="msg eu">quero 2 de strogonoff</div>
+  <div class="msg ia">Anotei! Toque no botão para colocar no pedido.</div>
+  <div class="sugs"><button class="sug" type="button"><span class="mais" aria-hidden="true">+</span>Adicionar 2x Batata recheada no pote — Strogonoff de frango</button></div>
+  <div class="msg ia apoio">Converse agora com o CVV: ligue 188 (gratuito, 24 horas) ou acesse cvv.org.br.</div>
+</div>
+<div class="chips" style="padding:0"><button type="button">O que tem no cardápio?</button><button type="button">Como faço o pedido?</button></div>
+</template>
+
+<template data-grupo="Marca" data-titulo="Faixa de aviso" data-desc="Uma linha no topo com o próximo especial; leva ao cardápio. Gerada sozinha pelas datas dos pratos." data-palco="coluna" data-sim="Uma linha só, com data e ação" data-nao="Promoção ou urgência inventada|Nomes longos de pratos (quebram em 2 linhas no celular)">
+<aside class="faixa" aria-label="Aviso do dia"><a href="#cardapio"><span class="pt" aria-hidden="true"></span>Próximo especial: <b>sáb 09/01</b><span class="ir"> · encomendar →</span></a></aside>
+</template>
+
+<template data-grupo="Marca" data-titulo="Nome gigante do rodapé" data-desc="Fecha a página com o nome em degradê lima. Decorativo (aria-hidden)." data-palco="coluna" data-sim="Só no rodapé" data-nao="Usar como título de seção">
+<div class="palavra" aria-hidden="true" style="margin:0">Lá em Casa</div>
+</template>
+
+</div>
+
+<script>
+// Cores: nome, variável, uso
+const CORES = [
+  ["Fundo", "--bg", "Fundo da página"], ["Fundo 2", "--bg2", "Blocos e cards grandes"], ["Card", "--card", "Card de prato"],
+  ["Texto", "--txt", "Texto principal"], ["Suave", "--suave", "Descrições (7,3:1)"], ["Apagado", "--apagado", "Etiquetas e notas (6,2:1)"],
+  ["Lima", "--lima", "Ação, destaque, foco"], ["Verde", "--verde", "Botão do WhatsApp"], ["Vermelho", "--vermelho", "Telhado, marca, alerta"],
+  ["Amarelo", "--amarelo", "Datas, 'em breve'"], ["Linha", "--linha", "Bordas suaves"], ["Linha 2", "--linha2", "Bordas de botões"],
+];
+const raiz = getComputedStyle(document.documentElement);
+const lc = document.getElementById("listaCores");
+for (const [nome, v, uso] of CORES) {
+  const d = document.createElement("div"); d.className = "cor";
+  d.innerHTML = `<i style="background:var(${v})"></i><div><b></b><br><code></code><small></small></div>`;
+  d.querySelector("b").textContent = nome; d.querySelector("code").textContent = `var(${v}) · ${raiz.getPropertyValue(v).trim()}`; d.querySelector("small").textContent = uso;
+  lc.append(d);
+}
+const le = document.getElementById("listaEsp");
+for (let i = 1; i <= 9; i++) { const v = raiz.getPropertyValue(`--esp-${i}`).trim(); le.insertAdjacentHTML("beforeend", `<figure><div class="q" style="width:var(--esp-${i});height:var(--esp-${i})"></div>--esp-${i}<br>${v}</figure>`); }
+const lr = document.getElementById("listaRaio");
+for (const r of ["sm", "", "lg", "pill"]) { const n = r ? `--raio-${r}` : "--raio"; lr.insertAdjacentHTML("beforeend", `<figure><div class="q" style="width:96px;height:64px;border-radius:var(${n});background:var(--card);border:1px solid var(--linha2)"></div>${n}<br>${raiz.getPropertyValue(n).trim()}</figure>`); }
+
+// Componentes a partir dos <template>
+const alvo = document.getElementById("componentes");
+let grupoAtual = null, sec = null;
+const limpa = h => h.replace(/^\n+|\s+$/g, "");
+document.querySelectorAll("#modelos template").forEach((t, i) => {
+  const g = t.dataset.grupo;
+  if (g !== grupoAtual) {
+    grupoAtual = g; sec = document.createElement("section"); sec.className = "sec";
+    sec.id = "g-" + g.toLowerCase().normalize("NFD").replace(/[^a-z]+/g, "-");
+    sec.innerHTML = `<span class="mono">Componentes</span><h2></h2>`; sec.querySelector("h2").textContent = g;
+    sec.dataset.grupo = "Componentes"; sec.dataset.titulo = g; alvo.append(sec);
+  }
+  const c = document.createElement("article"); c.className = "comp"; c.id = "c-" + i;
+  const lista = s => (s || "").split("|").filter(Boolean).map(x => `<li>${x}</li>`).join("");
+  c.innerHTML = `<div class="comp-cab"><div><h3></h3><p></p></div></div>
+    <div class="palco ${t.dataset.palco || ""}"></div>
+    ${t.dataset.sim || t.dataset.nao ? `<div class="regras"><div class="sim"><b>Faça</b><ul>${lista(t.dataset.sim)}</ul></div><div class="nao"><b>Não faça</b><ul>${lista(t.dataset.nao)}</ul></div></div>` : ""}
+    <details class="codigo"><summary>Ver código</summary><pre><code></code></pre><button class="copiar" type="button">Copiar código</button></details>`;
+  c.querySelector("h3").textContent = t.dataset.titulo;
+  c.querySelector(".comp-cab p").textContent = t.dataset.desc || "";
+  const palco = c.querySelector(".palco");
+  if ((t.dataset.palco || "").includes("foto-fundo")) palco.style.background = "linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)), url(img/batata.jpg) center/cover";
+  palco.append(t.content.cloneNode(true));
+  const codigo = limpa(t.innerHTML);
+  c.querySelector("code").textContent = codigo;
+  c.querySelector(".copiar").onclick = async e => { try { await navigator.clipboard.writeText(codigo); e.target.textContent = "Copiado ✓"; } catch { e.target.textContent = "Selecione e copie acima"; } };
+  sec.append(c);
+});
+// links de exemplo não navegam
+document.querySelectorAll(".palco a").forEach(a => a.addEventListener("click", e => e.preventDefault()));
+
+// Índice
+const nav = document.getElementById("indice"); let ultimo = null;
+document.querySelectorAll("[data-grupo][data-titulo].sec").forEach(s => {
+  if (s.dataset.grupo !== ultimo) { ultimo = s.dataset.grupo; const d = document.createElement("div"); d.className = "grupo"; d.textContent = ultimo; nav.append(d); }
+  const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.dataset.titulo; nav.append(a);
+});
+</script>
+</body>
+</html>

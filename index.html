@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lá em Casa Comida Caseira | Cardápio em Conchal – SP</title>
+<meta name="claude:search" content="Site e cardápio digital de um restaurante de comida caseira, com pratos especiais por data e pedido para retirada. A pessoa escolhe o prato e o sabor, monta o pedido e envia pelo WhatsApp. Visual escuro com cards de fotos dos pratos e botões em pílula, no estilo de um cardápio online ou página de delivery.">
+<meta name="description" content="Comida caseira do Chef Rafael Cardoso em Conchal – SP. Veja o cardápio dos especiais por data e faça seu pedido pelo WhatsApp para retirada.">
+<!--
+  Segurança: só deixa o site falar com ele mesmo e com o atendente (Cloudflare Workers).
+  Se o atendente ficar em outro domínio, troque https://*.workers.dev pelo endereço dele.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<!-- Quando hospedar: <link rel="canonical" href="https://SEU-DOMINIO/"> -->
+<meta property="og:type" content="restaurant.restaurant">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Lá em Casa Comida Caseira">
+<meta property="og:title" content="Lá em Casa Comida Caseira · Conchal – SP">
+<meta property="og:description" content="Especiais do Chef Rafael Cardoso. Pedido pelo WhatsApp, somente retirada.">
+<!-- og:image precisa ser endereço completo depois de hospedado (ex.: https://SEU-DOMINIO/img/dobradinha.jpg) -->
+<meta property="og:image" content="img/dobradinha.jpg">
+<meta property="og:image:alt" content="Dobradinha com arroz do Lá em Casa Comida Caseira">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "name": "Lá em Casa Comida Caseira",
+  "description": "Comida caseira do Chef Rafael Cardoso. Somente retirada; pedidos pelo WhatsApp.",
+  "servesCuisine": "Comida caseira",
+  "telephone": "+55-19-99640-8807",
+  "address": {"@type": "PostalAddress", "streetAddress": "Rua Maximiliano Mazon, 436 - Jardim Esperança 1", "addressLocality": "Conchal", "addressRegion": "SP", "addressCountry": "BR"},
+  "sameAs": ["https://www.instagram.com/laemcasacaseira/"],
+  "hasMenu": {"@type": "Menu", "name": "Especiais por data", "hasMenuSection": [
+    {"@type": "MenuSection", "name": "Almoço – 09/01/2027, a partir das 11h", "hasMenuItem": [{"@type": "MenuItem", "name": "Dobradinha com arroz", "description": "Dobradinha caseira acompanhada de arroz."}]},
+    {"@type": "MenuSection", "name": "Noite – 09/01/2027, a partir das 18h", "hasMenuItem": [{"@type": "MenuItem", "name": "Batata recheada no pote", "description": "Sabores: Strogonoff de frango (com batata palha); Frango, bacon e brócolis; Molho queijo; Especial do chef (carne, molho queijo, mussarela e bacon)."}]}
+  ]},
+  "potentialAction": {"@type": "OrderAction", "deliveryMethod": "https://schema.org/OnSitePickup", "target": {"@type": "EntryPoint", "urlTemplate": "https://wa.me/5519996408807", "inLanguage": "pt-BR"}}
+}
+</script>
+<meta name="theme-color" content="#060907">
+<link rel="icon" href="logo/a-icone.svg" type="image/svg+xml">
+<!--
+  Este site não carrega nada de fora: sem fontes do Google, sem analytics,
+  sem pixel, sem cookies. Tudo o que o cliente vê está aqui e na pasta img/.
+-->
+<link rel="stylesheet" href="css/lae.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+
+<aside class="faixa" aria-label="Aviso do dia"><a id="faixa" href="#cardapio"></a></aside>
+
+<header class="nav" id="topo">
+  <div class="wrap">
+    <a class="marca" href="#inicio" aria-label="Lá em Casa Comida Caseira — início">
+      <img src="logo/a-icone.svg" alt="" width="42" height="42">
+      <span>Lá em Casa<small>Comida Caseira</small></span>
+    </a>
+    <nav class="pilulas" aria-label="Seções">
+      <a href="#cardapio">Cardápio</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#horarios">Horários</a>
+      <a href="#retirada">Onde retirar</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <div class="nav-dir">
+      <a class="btn-pedir" id="topoPedir" href="#cardapio"><span class="pt" aria-hidden="true"></span>Pedir</a>
+      <button class="btn-menu" id="btnMenu" type="button" aria-expanded="false" aria-controls="menuCel">
+        <span class="sr">Abrir menu</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 8h16"/><path class="l2" d="M4 16h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="menu-cel" id="menuCel" aria-label="Menu" hidden>
+    <a href="#cardapio">Cardápio <span aria-hidden="true">→</span></a>
+    <a href="#sobre">Sobre <span aria-hidden="true">→</span></a>
+    <a href="#horarios">Horários de retirada <span aria-hidden="true">→</span></a>
+    <a href="#retirada">Onde retirar <span aria-hidden="true">→</span></a>
+    <a href="#duvidas">Dúvidas <span aria-hidden="true">→</span></a>
+    <a class="pill" id="menuWhats" target="_blank" rel="noopener noreferrer">Falar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+  </nav>
+</header>
+
+<main id="inicio">
+  <!-- ========== HERO ========== -->
+  <section class="hero" aria-labelledby="tHero">
+    <div class="wrap hero-grade">
+      <div class="hero-txt">
+        <span class="eyebrow esc"><span class="estrela" aria-hidden="true"></span><span><span id="heroCidade"></span> · Somente retirada</span></span>
+        <h1 id="tHero">Comida de casa, feita pelo <em id="heroChef"></em>.</h1>
+        <p class="sub">Pratos especiais com dia e hora marcados. Escolha aqui, envie o pedido pelo WhatsApp e retire quentinho.</p>
+        <div class="ctas">
+          <a class="pill" href="#cardapio">Ver cardápio <span class="seta" aria-hidden="true">→</span></a>
+          <a class="link-sub" id="heroWhats" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
+        </div>
+        <ul class="selos">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/></svg>Pedido pelo WhatsApp</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Retirada no endereço</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Especial por data</li>
+        </ul>
+      </div>
+      <div class="hero-fotos">
+        <figure class="hf hf1"><img src="img/dobradinha.jpg" alt="Dobradinha com arroz" width="900" height="455"><figcaption>Imagem ilustrativa</figcaption></figure>
+        <figure class="hf hf2"><img src="img/batata.jpg" alt="Batata recheada no pote" width="700" height="455"><figcaption>Imagem ilustrativa</figcaption></figure>
+        <a class="prox" id="proxCard" href="#horarios" hidden></a>
+        <img class="hero-selo" src="logo/a-icone.svg" alt="" width="84" height="84">
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ATALHOS ========== -->
+  <section class="atalhos-sec" aria-label="Atalhos">
+    <div class="wrap">
+      <ul class="atalhos">
+        <li><a id="atWhats" target="_blank" rel="noopener noreferrer">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9c-1-.4-2.4-1.8-2.8-2.8l.9-1-1-2z"/></svg></span>
+          <span><b>WhatsApp</b><small id="atWhatsNum"></small></span></a></li>
+        <li><a id="atMapa" target="_blank" rel="noopener noreferrer">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+          <span><b>Como chegar</b><small>Abrir no mapa</small></span></a></li>
+        <li><a href="#horarios">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+          <span><b>Horários</b><small id="atHora">Retirada</small></span></a></li>
+        <li><a id="atInsta" target="_blank" rel="noopener noreferrer">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg></span>
+          <span><b>Instagram</b><small id="atInstaUser"></small></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== CARDÁPIO ========== -->
+  <section class="bloco" id="cardapio" aria-labelledby="tCardapio">
+    <div class="wrap">
+      <div class="cab-sec rev">
+        <div>
+          <span class="eyebrow esc"><span class="estrela" aria-hidden="true"></span>Especiais</span>
+          <h2 id="tCardapio" tabindex="-1">Cardápio</h2>
+          <p class="cab-sub">Cada prato tem dia e horário. Escolha, adicione ao pedido e envie pelo WhatsApp.</p>
+        </div>
+        <div class="abas" id="abas" role="group" aria-label="Filtrar cardápio"></div>
+      </div>
+      <div class="grade" id="grade"></div>
+      <p class="sem-mais">Os próximos pratos saem primeiro no Instagram. <a class="link-sub" id="linkInstaCardapio" target="_blank" rel="noopener noreferrer">Ver no Instagram</a></p>
+    </div>
+  </section>
+
+  <!-- ========== COMO PEDIR ========== -->
+  <section class="bloco" id="como-pedir" aria-labelledby="tComo">
+    <div class="wrap">
+      <div class="cab-sec rev">
+        <div>
+          <span class="eyebrow esc"><span class="estrela" aria-hidden="true"></span>Simples assim</span>
+          <h2 id="tComo">Como pedir</h2>
+        </div>
+      </div>
+      <div class="passos">
+        <article class="passo rev"><span class="n">1</span><h3>Escolha o prato</h3><p>Veja os especiais e, se tiver, escolha o sabor. Dá para encomendar antes do dia.</p></article>
+        <article class="passo rev"><span class="n">2</span><h3>Envie pelo WhatsApp</h3><p>O WhatsApp abre com o pedido escrito. Você confere, envia e a gente confirma o valor e o pagamento.</p></article>
+        <article class="passo rev"><span class="n">3</span><h3>Retire quentinho</h3><p>Passe no endereço a partir do horário do prato. Atendemos somente retirada.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SOBRE ========== -->
+  <section class="bloco" id="sobre" aria-labelledby="tSobre">
+    <div class="wrap">
+      <div class="sobre rev">
+        <div class="sobre-foto">
+          <img src="img/dobradinha.jpg" alt="" width="900" height="455" loading="lazy">
+          <div class="sobre-assina">
+            <img src="logo/a-icone.svg" alt="" width="52" height="52">
+            <span><b id="sobreChef"></b><small>Lá em Casa · <span id="sobreCidade"></span></small></span>
+          </div>
+        </div>
+        <div class="sobre-txt">
+          <span class="eyebrow esc"><span class="estrela" aria-hidden="true"></span>Sobre</span>
+          <h2 id="tSobre">Comida feita como em casa.</h2>
+          <p id="sobreTexto"></p>
+          <ul class="valores">
+            <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><div><b>Especial por data</b><p>Cada prato tem dia e horário certos, avisados aqui e no Instagram.</p></div></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/></svg></span><div><b>Conversa direta</b><p>Sem aplicativo e sem cadastro: o pedido vai direto para o nosso WhatsApp.</p></div></li>
+            <li><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><div><b>Somente retirada</b><p>Você passa no endereço e leva para casa, a partir do horário do prato.</p></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HORÁRIOS ========== -->
+  <section class="bloco" id="horarios" aria-labelledby="tHorarios">
+    <div class="wrap">
+      <div class="cab-sec rev">
+        <div>
+          <span class="eyebrow esc"><span class="estrela" aria-hidden="true"></span>Agenda</span>
+          <h2 id="tHorarios">Horários de retirada</h2>
+          <p class="cab-sub">Montado sozinho a partir do cardápio. Encomende pelo WhatsApp antes do horário do prato.</p>
+        </div>
+      </div>
+      <div class="agenda" id="agenda"></div>
+    </div>
+  </section>
+
+  <!-- ========== ONDE RETIRAR ========== -->
+  <section class="bloco" id="retirada" aria-labelledby="tRetirada">
+    <div class="wrap">
+      <div class="chamada rev">
+        <div class="txt">
+          <span class="eyebrow esc"><span class="estrela" aria-hidden="true"></span>Onde retirar</span>
+          <h2 id="tRetirada">Bateu a fome?<br>É só passar lá em casa.</h2>
+          <p class="end" id="enderecoTxt"></p>
+          <div class="ctas">
+            <a class="pill" id="linkMapa" target="_blank" rel="noopener noreferrer">Abrir no Google Maps <span class="seta" aria-hidden="true">→</span></a>
+            <a class="link-sub" id="linkWaze" target="_blank" rel="noopener noreferrer">Abrir no Waze</a>
+          </div>
+          <span class="nota-mini">Somente retirada · Valores confirmados pelo WhatsApp</span>
+        </div>
+        <div class="mapa" aria-hidden="true">
+          <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="320" fill="#0d1410"/>
+            <g stroke="#1b2620" stroke-width="14" fill="none" stroke-linecap="round">
+              <path d="M-20 70 L420 40"/><path d="M-20 200 L420 170"/><path d="M-20 300 L420 280"/>
+              <path d="M70 -20 L110 340"/><path d="M250 -20 L290 340"/><path d="M360 -20 L380 340"/>
+            </g>
+            <g stroke="#26342b" stroke-width="5" fill="none" stroke-linecap="round">
+              <path d="M-20 130 Q 120 120 180 150 T 420 120"/><path d="M170 -20 L200 340"/>
+            </g>
+            <path d="M120 230 Q 160 200 200 215 T 300 210" stroke="#A6EE1E" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+            <circle cx="200" cy="160" r="46" fill="rgba(166,238,30,.08)"/>
+            <circle cx="200" cy="160" r="26" fill="rgba(166,238,30,.14)"/>
+            <path d="M200 182 C 186 166 178 156 178 144 a22 22 0 0 1 44 0 c0 12 -8 22 -22 38z" fill="#A6EE1E"/>
+            <circle cx="200" cy="144" r="8" fill="#0B0F0C"/>
+          </svg>
+          <span class="mapa-rot">Mapa ilustrativo · use os botões para o mapa real</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== INSTAGRAM ========== -->
+  <section class="bloco" aria-labelledby="tInsta">
+    <div class="wrap">
+      <a class="insta rev" id="faixaInsta" target="_blank" rel="noopener noreferrer">
+        <div class="insta-fotos" aria-hidden="true">
+          <img src="img/batata.jpg" alt="" loading="lazy">
+          <img src="img/dobradinha.jpg" alt="" loading="lazy">
+        </div>
+        <div class="insta-txt">
+          <span class="mono-s">Instagram</span>
+          <h2 id="tInsta">@<span id="instaUser"></span></h2>
+          <p>Os próximos especiais aparecem primeiro lá. Siga para não perder o dia.</p>
+          <span class="pill">Seguir no Instagram <span class="seta" aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ========== DÚVIDAS ========== -->
+  <section class="bloco" id="duvidas" aria-labelledby="tDuvidas">
+    <div class="wrap duvidas-grade">
+      <div class="rev">
+        <span class="eyebrow esc"><span class="estrela" aria-hidden="true"></span>Dúvidas</span>
+        <h2 id="tDuvidas">Perguntas frequentes</h2>
+        <p class="cab-sub">Não achou sua resposta? Chame no WhatsApp.</p>
+        <a class="link-sub" id="duvWhats" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
+      </div>
+      <div class="faq">
+        <details><summary>Vocês entregam?</summary><p>Não. Atendemos somente retirada no endereço, a partir do horário de cada prato.</p></details>
+        <details><summary>Quanto custa?</summary><p>O valor é confirmado pelo WhatsApp junto com o seu pedido. Quando o preço estiver definido, ele aparece aqui no cardápio.</p></details>
+        <details><summary>Como faço o pagamento?</summary><p>A forma de pagamento é combinada na conversa pelo WhatsApp. O site não pede nem guarda dados de cartão.</p></details>
+        <details><summary>Posso encomendar antes do dia?</summary><p>Pode. Monte o pedido aqui e envie pelo WhatsApp; a gente confirma e você retira no dia e horário do prato.</p></details>
+        <details><summary>Tenho alergia ou restrição. Posso pedir?</summary><p>Fale com a gente pelo WhatsApp antes de pedir para saber os ingredientes. Não conseguimos garantir que um prato esteja livre de traços.</p></details>
+        <details><summary>As fotos são dos pratos de verdade?</summary><p>As fotos do site são ilustrativas. O prato pode ter aparência diferente.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="rod-grade">
+      <div>
+        <a class="marca rod-marca" href="#inicio" aria-label="Lá em Casa Comida Caseira — início"><img src="logo/a-icone.svg" alt="" width="42" height="42"><span>Lá em Casa<small>Comida Caseira</small></span></a>
+        <span class="mono">Fale com a gente</span>
+        <a class="tel" id="rodWhats" target="_blank" rel="noopener noreferrer"></a>
+        <p id="rodEndereco"></p>
+        <div class="redes">
+          <a id="rodInsta" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+          </a>
+          <a id="rodWhatsIc" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9c-1-.4-2.4-1.8-2.8-2.8l.9-1-1-2z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="cols">
+        <div><h3>Navegar</h3><ul><li><a href="#cardapio">Cardápio</a></li><li><a href="#sobre">Sobre</a></li><li><a href="#horarios">Horários</a></li><li><a href="#retirada">Onde retirar</a></li><li><a href="#duvidas">Dúvidas</a></li></ul></div>
+        <div><h3>Próximos pratos</h3><ul id="rodPratos"></ul></div>
+        <div><h3>Informações</h3><ul><li><button type="button" data-politica>Política de privacidade</button></li><li><a id="rodInsta2" target="_blank" rel="noopener noreferrer">Instagram</a></li></ul></div>
+      </div>
+    </div>
+    <div class="palavra" aria-hidden="true">Lá em Casa</div>
+    <div class="base">
+      <span id="copy"></span>
+      <span>Fotos ilustrativas · Sem cookies e sem rastreadores</span>
+      <a href="#inicio">Voltar ao topo ↑</a>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra">
+  <button type="button" id="abrirSacola">
+    <span><span class="qt" id="qtdSacola">0</span>Finalizar pedido</span>
+    <span class="dir"><span class="seta" aria-hidden="true">→</span></span>
+  </button>
+</div>
+
+<button class="chat-fab" id="chatFab" type="button" hidden aria-haspopup="dialog"><span class="pt" aria-hidden="true"></span>Dúvidas? Atendente virtual</button>
+
+<dialog id="dlgChat" aria-labelledby="tChat">
+  <div class="dlg-cab"><h2 id="tChat">Atendente virtual<small>Inteligência artificial · pode errar</small></h2><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
+  <div class="chat-aviso" id="chatAviso">
+    <span class="ia-selo"><span class="estrela" aria-hidden="true"></span>ASSISTENTE COM IA</span>
+    <h3>Você vai conversar com uma inteligência artificial, não com uma pessoa.</h3>
+    <p>Ela tira dúvidas sobre o cardápio e ajuda a montar o pedido, mas pode errar: <b>preço, ingredientes e disponibilidade só valem depois de confirmados no WhatsApp.</b></p>
+    <p>O que você digitar é enviado à <span data-ia-curto>OpenAI</span> (EUA) para gerar as respostas. Nós não guardamos a conversa. Não digite documentos, cartão nem dados de saúde. Tem alergia ou restrição? Fale com a nossa equipe pelo WhatsApp.</p>
+    <p>O chat é opcional: o cardápio e o pedido funcionam do mesmo jeito sem ele.</p>
+    <div class="botoes">
+      <button class="pill" type="button" id="chatComecar">Começar conversa <span class="seta" aria-hidden="true">→</span></button>
+      <button class="btn-neutro" type="button" data-fechar>Agora não</button>
+    </div>
+    <button class="link-pol" type="button" data-politica>Política de privacidade</button>
+  </div>
+  <div class="chat-area" id="chatArea" hidden>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <div class="chips" id="chatChips"></div>
+    <p class="chat-rodape">IA pode errar. Valores e ingredientes são confirmados no WhatsApp.</p>
+    <form class="chat-form" id="chatForm">
+      <label for="chatTexto" class="sr">Sua mensagem</label>
+      <input type="text" id="chatTexto" maxlength="500" autocomplete="off" placeholder="Pergunte sobre o cardápio…">
+      <button type="submit" aria-label="Enviar mensagem">→</button>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="dlgSacola" aria-labelledby="tSacola">
+  <div class="dlg-cab"><h2 id="tSacola">Meu pedido</h2><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
+  <div class="dlg-corpo">
+    <div id="linhas"></div>
+    <button class="limpar" type="button" id="limpar">Limpar pedido</button>
+    <div class="total"><span>Total</span><span id="totalSacola"></span></div>
+    <p class="nota" id="notaPreco" hidden>Alguns valores ainda serão confirmados pelo WhatsApp antes de você pagar.</p>
+
+    <label class="campo" for="fNome">Nome para retirada <span class="obrig" aria-hidden="true">*</span></label>
+    <input type="text" id="fNome" autocomplete="given-name" maxlength="40" placeholder="Ex.: Maria" required aria-describedby="erroNome">
+    <p id="erroNome" class="erro" role="alert" hidden>Escreva seu nome para a retirada.</p>
+    <label class="campo" for="fHora">Horário que pretende retirar <small>(opcional)</small></label>
+    <input type="text" id="fHora" maxlength="20" placeholder="Ex.: 12h30">
+    <label class="campo" for="fObs">Observações <small>(opcional)</small></label>
+    <textarea id="fObs" maxlength="300" placeholder="Ex.: sem cebolinha, capricha no arroz…"></textarea>
+
+    <p class="nota">Ao tocar no botão, o <b>WhatsApp abre com a mensagem pronta</b>. Nada é enviado até você mesmo tocar em “enviar” lá. Valor e pagamento são combinados na conversa.</p>
+    <div class="acoes">
+      <a class="pill lima" id="enviar" href="#" target="_blank" rel="noopener noreferrer">Enviar pedido pelo WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgPolitica" aria-labelledby="tPolitica">
+  <div class="dlg-cab"><h2 id="tPolitica">Política de privacidade</h2><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
+  <div class="dlg-corpo politica" id="textoPolitica"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   EDITE AQUI — tudo o que muda no dia a dia está nestes dois blocos.
+   ===================================================================== */
+
+const LOJA = {
+  nome: "Lá em Casa Comida Caseira",
+  responsavel: "Rafael Cardoso",            // quem responde pelos dados (LGPD)
+  chef: "Chef Rafael Cardoso",
+  whatsapp: "5519996408807",                // só números: 55 + DDD + número
+  whatsappExibir: "(19) 99640-8807",
+  instagram: "laemcasacaseira",
+  endereco: "Rua Maximiliano Mazon, 436 · Jardim Esperança 1 · Conchal – SP",
+  cidade: "Conchal – SP",
+  // Texto da seção "Sobre". Conte a história do Chef com as palavras dele; não invente prêmios nem anos de experiência.
+  sobre: "No Lá em Casa, o Chef Rafael Cardoso prepara pratos especiais em datas marcadas, aqui em Conchal. A ideia é simples: você vê o que vai ter, encomenda pelo WhatsApp e passa para retirar.",
+  atualizadoEm: "20/12/2026",
+};
+
+/*
+  ATENDENTE VIRTUAL (IA) — endereço do intermediário publicado (pasta atendente/).
+  Deixe "" para desligar: o botão some e a política de privacidade volta a dizer que não usamos IA.
+  Exemplo: "https://laemcasa-atendente.SEU-USUARIO.workers.dev"
+  Use "." quando o site e o atendente estão no mesmo endereço (o Worker de atendente/ serve os dois).
+*/
+const ATENDENTE_URL = "";
+/* Qual IA o intermediário usa: "openai" ou "anthropic". Tem que ser o mesmo PROVEDOR do atendente/wrangler.jsonc,
+   porque a política de privacidade e o aviso do chat dizem o nome da empresa que recebe as mensagens. */
+const ATENDENTE_IA = "openai";
+const FORNECEDORES_IA = {
+  openai: { empresa: "OpenAI, L.L.C. (EUA)", curto: "OpenAI", modelo: "um modelo GPT, da OpenAI" },
+  anthropic: { empresa: "Anthropic, PBC (EUA)", curto: "Anthropic", modelo: "Claude, da Anthropic" },
+};
+const IA = FORNECEDORES_IA[ATENDENTE_IA] || FORNECEDORES_IA.openai;
+
+/*
+  Cada prato:
+  - preco: número em reais (ex.: 25.9). Deixe null enquanto não tiver o valor:
+    o site mostra "Valor a confirmar" em vez de inventar um preço.
+  - dia: "AAAA-MM-DD" para pratos de um dia só (especial). Sem "dia" = todo dia de funcionamento.
+  - aPartirDas: horário de início ("11:00").
+  - periodo: texto curto que aparece na etiqueta (ex.: "Almoço").
+  - opcoes: se o cliente precisa escolher um sabor.
+*/
+const PRATOS = [
+  {
+    id: "dobradinha",
+    nome: "Dobradinha com arroz",
+    periodo: "Almoço",
+    desc: "Dobradinha caseira acompanhada de arroz. Prato especial do almoço.",
+    foto: "img/dobradinha.jpg",
+    preco: null,
+    dia: "2027-01-09",
+    aPartirDas: "11:00",
+  },
+  {
+    id: "batata-pote",
+    nome: "Batata recheada no pote",
+    periodo: "Noite",
+    desc: "Batata recheada servida no pote, no sabor que você escolher.",
+    foto: "img/batata.jpg",
+    preco: null,
+    dia: "2027-01-09",
+    aPartirDas: "18:00",
+    opcoes: {
+      titulo: "Escolha o sabor",
+      lista: [
+        { nome: "Strogonoff de frango", detalhe: "Acompanha batata palha", preco: null },
+        { nome: "Frango, bacon e brócolis", preco: null },
+        { nome: "Molho queijo", preco: null },
+        { nome: "Especial do chef", detalhe: "Carne, molho queijo, mussarela e bacon", preco: null },
+      ],
+    },
+  },
+];
+
+/* =====================================================================
+   Daqui para baixo é o funcionamento do site.
+   ===================================================================== */
+
+const $ = (s, el = document) => el.querySelector(s);
+const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const sacola = []; // só na memória desta aba: some ao fechar a página
+const linkWhats = (txt) => `https://wa.me/${LOJA.whatsapp}${txt ? "?text=" + encodeURIComponent(txt) : ""}`;
+
+function hojeISO(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function dataBR(iso) {
+  const [a, m, d] = iso.split("-");
+  const sem = new Date(+a, +m - 1, +d).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+  return `${sem} ${d}/${m}`;
+}
+const horaTxt = h => h.replace(":00", "h").replace(":", "h");
+
+// Situação de um prato: "futuro", "hoje-antes", "agora", "encerrado", "sempre"
+function situacao(item, agora = new Date()) {
+  if (!item.dia) return "sempre";
+  const hoje = hojeISO(agora);
+  if (item.dia > hoje) return "futuro";
+  if (item.dia < hoje) return "encerrado";
+  if (!item.aPartirDas) return "agora";
+  const [h, m] = item.aPartirDas.split(":").map(Number);
+  return agora.getHours() * 60 + agora.getMinutes() >= h * 60 + m ? "agora" : "hoje-antes";
+}
+function rotuloQuando(item) {
+  const s = situacao(item);
+  const hr = item.aPartirDas ? ` · a partir das ${horaTxt(item.aPartirDas)}` : "";
+  if (s === "futuro") return { txt: `${dataBR(item.dia)}${hr}`, cls: "" };
+  if (s === "hoje-antes") return { txt: `Hoje${hr}`, cls: "hoje" };
+  if (s === "agora") return { txt: "Saindo agora", cls: "hoje" };
+  if (s === "encerrado") return { txt: "Encerrado", cls: "fim" };
+  return null;
+}
+const precoDe = (item, op) => (op && op.preco != null ? op.preco : item.preco);
+
+function el(tag, attrs = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else e.setAttribute(k, v);
+  }
+  filhos.flat().forEach(f => f && e.append(f));
+  return e;
+}
+
+/* ---------- cardápio ---------- */
+function cartao(item) {
+  const s = situacao(item), q = rotuloQuando(item);
+  const foto = el("div", { class: "foto" },
+    item.foto ? el("img", { src: item.foto, alt: item.nome, loading: "lazy", width: "900", height: "560" }) : null,
+    q ? el("span", { class: `chip ${q.cls}` }, el("span", { class: "pt", "aria-hidden": "true" }), q.txt) : null,
+    item.foto ? el("span", { class: "ilustr", text: "Imagem ilustrativa" }) : null);
+
+  const meta = [item.periodo, "Somente retirada"]
+    .filter(Boolean).join(" · ");
+  const corpo = el("div", { class: "corpo" },
+    el("div", {}, el("span", { class: "mono", text: meta }), el("h3", { text: item.nome }), el("p", { class: "desc", text: item.desc })));
+
+  let grupo = null;
+  if (item.opcoes) {
+    grupo = el("fieldset", { class: "sabores" }, el("legend", { text: item.opcoes.titulo }));
+    item.opcoes.lista.forEach((op, i) => {
+      grupo.append(el("label", { class: "sabor" },
+        el("input", { type: "radio", name: `op-${item.id}`, value: String(i) }),
+        el("span", {}, el("b", { text: op.nome }), op.detalhe ? el("small", { text: op.detalhe }) : null),
+        op.preco != null ? el("span", { class: "pr", text: brl(op.preco) }) : null));
+    });
+    corpo.append(grupo);
+  }
+
+  const encerrado = s === "encerrado";
+  const precoEl = item.preco != null
+    ? el("span", { class: "preco", text: brl(item.preco) })
+    : el("span", { class: "preco confirmar", text: "Valor a confirmar no WhatsApp" });
+  const btn = el("button", { class: "pill", type: "button", "aria-label": `${encerrado ? "Encerrado" : (s === "futuro" ? "Encomendar" : "Adicionar")} ${item.nome}` },
+    encerrado ? "Encerrado" : (s === "futuro" ? "Encomendar" : "Adicionar"),
+    el("span", { class: "seta", "aria-hidden": "true", text: encerrado ? "–" : "+" }));
+  if (encerrado) btn.disabled = true;
+  btn.addEventListener("click", () => {
+    let op = null;
+    if (item.opcoes) {
+      const marcado = grupo.querySelector("input:checked");
+      if (!marcado) { aviso("Escolha um sabor primeiro"); grupo.querySelector("input").focus(); return; }
+      op = item.opcoes.lista[+marcado.value];
+    }
+    adicionar(item, op);
+  });
+  corpo.append(el("div", { class: "rodape-prato" }, precoEl, btn));
+  return el("article", { class: "prato rev", "data-periodo": item.periodo || "" }, foto, corpo);
+}
+
+/* ---------- sacola ---------- */
+function adicionar(item, op) {
+  const chave = item.id + "|" + (op ? op.nome : "");
+  const l = sacola.find(x => x.chave === chave);
+  if (l) l.qtd++; else sacola.push({ chave, item, op, qtd: 1 });
+  atualizar();
+  aviso(`✓ ${item.nome}${op ? " — " + op.nome : ""} no pedido`);
+  const b = $("#barra"); b.classList.remove("pulso"); void b.offsetWidth; b.classList.add("pulso");
+}
+function totais() {
+  let soma = 0, semPreco = false, n = 0;
+  sacola.forEach(l => { n += l.qtd; const p = precoDe(l.item, l.op); if (p == null) semPreco = true; else soma += p * l.qtd; });
+  return { soma, semPreco, n };
+}
+function textoTotal(t) {
+  if (t.semPreco && t.soma === 0) return "a confirmar";
+  return t.semPreco ? `${brl(t.soma)} + a confirmar` : brl(t.soma);
+}
+const focar = (i, acao) => $(`#linhas [data-i="${i}"][data-acao="${acao}"]`)?.focus();
+function atualizar() {
+  const t = totais();
+  $("#qtdSacola").textContent = t.n;
+  $("#barra").classList.toggle("ativa", t.n > 0);
+  document.body.classList.toggle("tem-pedido", t.n > 0);
+  $("#totalSacola").textContent = textoTotal(t);
+  $("#notaPreco").hidden = !t.semPreco;
+  const box = $("#linhas"); box.replaceChildren();
+  if (!t.n) { box.append(el("p", { text: "Seu pedido está vazio." })); return; }
+  sacola.forEach((l, i) => {
+    const p = precoDe(l.item, l.op), q = rotuloQuando(l.item);
+    const menos = el("button", { type: "button", "aria-label": `Diminuir ${l.item.nome}${l.op ? " " + l.op.nome : ""}`, "data-i": String(i), "data-acao": "menos", text: "−" });
+    const mais = el("button", { type: "button", "aria-label": `Aumentar ${l.item.nome}${l.op ? " " + l.op.nome : ""}`, "data-i": String(i), "data-acao": "mais", text: "+" });
+    menos.onclick = () => { l.qtd--; const sumiu = !l.qtd; if (sumiu) sacola.splice(i, 1); atualizar(); if (!sacola.length) { $("#dlgSacola").close(); $("#tCardapio").focus(); } else focar(sumiu ? Math.max(0, i - 1) : i, sumiu ? "mais" : "menos"); };
+    mais.onclick = () => { l.qtd++; atualizar(); focar(i, "mais"); };
+    box.append(el("div", { class: "linha" },
+      el("div", { class: "nome" }, el("b", { text: l.item.nome }),
+        l.op ? el("small", { text: l.op.nome }) : null,
+        q ? el("small", { text: q.txt }) : null,
+        el("small", { text: p != null ? brl(p * l.qtd) : "valor a confirmar" })),
+      el("div", { class: "qtd" }, menos, el("span", { text: String(l.qtd) }), mais)));
+  });
+}
+function mensagemWhats() {
+  const nome = $("#fNome").value.trim(), hora = $("#fHora").value.trim(), obs = $("#fObs").value.trim();
+  const linhas = [`Olá! Quero fazer um pedido para *retirada*.`, ""];
+  sacola.forEach(l => {
+    const p = precoDe(l.item, l.op);
+    const q = l.item.dia ? ` (${dataBR(l.item.dia)}${l.item.aPartirDas ? ", a partir das " + horaTxt(l.item.aPartirDas) : ""})` : "";
+    linhas.push(`• ${l.qtd}x ${l.item.nome}${l.op ? " — " + l.op.nome : ""}${q}${p != null ? " — " + brl(p * l.qtd) : ""}`);
+  });
+  linhas.push("", `*Total:* ${textoTotal(totais())}`);
+  if (nome) linhas.push(`*Nome:* ${nome}`);
+  if (hora) linhas.push(`*Retiro por volta de:* ${hora}`);
+  if (obs) linhas.push(`*Obs.:* ${obs}`);
+  linhas.push("", "Aguardo a confirmação e a forma de pagamento. Obrigado!");
+  return linhas.join("\n");
+}
+
+/* ---------- faixa do topo ---------- */
+function faixa() {
+  const f = $("#faixa");
+  const agora = PRATOS.filter(i => situacao(i) === "agora");
+  const hoje = PRATOS.filter(i => situacao(i) === "hoje-antes").sort((a, b) => a.aPartirDas.localeCompare(b.aPartirDas));
+  const fut = PRATOS.filter(i => situacao(i) === "futuro").sort((a, b) => a.dia.localeCompare(b.dia));
+  const b = t => el("b", { text: t });
+  const pt = () => el("span", { class: "pt", "aria-hidden": "true" });
+  if (agora.length) f.append(pt(), "Saindo agora: ", b(agora.map(i => i.nome).join(" e ")), el("span", { class: "ir", text: " · pedir →" }));
+  else if (hoje.length) f.append(pt(), b("Hoje"), ` a partir das ${horaTxt(hoje[0].aPartirDas)}`, el("span", { class: "ir", text: " · pedir →" }));
+  else if (fut.length) {
+    const dia = fut[0].dia;
+    f.append(pt(), "Próximo especial: ", b(dataBR(dia)), el("span", { class: "ir", text: " · encomendar →" }));
+  } else { f.href = `https://instagram.com/${LOJA.instagram}`; f.target = "_blank"; f.rel = "noopener noreferrer"; f.append(pt(), "Próximos pratos no Instagram @" + LOJA.instagram); }
+}
+
+/* ---------- abas do cardápio (filtro por período) ---------- */
+function abas() {
+  const periodos = [...new Set(PRATOS.map(p => p.periodo).filter(Boolean))];
+  const box = $("#abas");
+  if (periodos.length < 2) { box.hidden = true; return; }
+  const bts = ["Todos", ...periodos].map((nome, i) => el("button", { type: "button", class: "aba", "aria-pressed": i === 0 ? "true" : "false", text: nome }));
+  bts.forEach(bt => bt.onclick = () => {
+    bts.forEach(b => b.setAttribute("aria-pressed", String(b === bt)));
+    document.querySelectorAll("#grade .prato").forEach(c => { c.hidden = bt.textContent !== "Todos" && c.dataset.periodo !== bt.textContent; c.classList.add("vis"); });
+  });
+  box.append(...bts);
+}
+
+/* ---------- agenda de retirada (gerada pelos pratos) ---------- */
+function agenda() {
+  const box = $("#agenda");
+  const comData = PRATOS.filter(p => p.dia && situacao(p) !== "encerrado").sort((a, b) => (a.dia + (a.aPartirDas || "")).localeCompare(b.dia + (b.aPartirDas || "")));
+  const dias = [...new Set(comData.map(p => p.dia))];
+  if (!dias.length) { box.append(el("p", { class: "cab-sub", text: `Nenhum especial marcado agora. Os próximos saem no Instagram @${LOJA.instagram}.` })); return; }
+  dias.forEach(dia => {
+    const [a, m, d] = dia.split("-");
+    const dt = new Date(+a, +m - 1, +d);
+    const sem = dt.toLocaleDateString("pt-BR", { weekday: "long" });
+    const mes = dt.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+    const itens = comData.filter(p => p.dia === dia);
+    const q = rotuloQuando(itens[0]);
+    const lista = el("ul", { class: "ag-itens" }, itens.map(p => el("li", {},
+      el("span", { class: "ag-hora", text: p.aPartirDas ? horaTxt(p.aPartirDas) : "—" }),
+      el("span", { class: "ag-nome" }, el("b", { text: p.nome }), el("small", { text: `${p.periodo || "Especial"} · a partir das ${p.aPartirDas ? horaTxt(p.aPartirDas) : "—"}` })))));
+    box.append(el("article", { class: "ag-dia rev" },
+      el("div", { class: "ag-data" }, el("small", { text: sem }), el("b", { text: d }), el("span", { text: mes })),
+      el("div", { class: "ag-corpo" },
+        q ? el("span", { class: `chip-ag ${q.cls}`, text: situacao(itens[0]) === "futuro" ? "Encomendas abertas" : q.txt }) : null,
+        lista)));
+  });
+  const prox = comData[0];
+  $("#atHora").textContent = prox ? `${dataBR(prox.dia)} · ${horaTxt(prox.aPartirDas || "")}` : "Retirada";
+}
+
+/* ---------- cartão "próximo especial" no topo ---------- */
+function proximo() {
+  const prox = PRATOS.filter(p => p.dia && situacao(p) !== "encerrado").sort((a, b) => a.dia.localeCompare(b.dia))[0];
+  if (!prox) return;
+  const doDia = PRATOS.filter(p => p.dia === prox.dia && situacao(p) !== "encerrado");
+  const c = $("#proxCard");
+  c.append(el("span", { class: "mono-s", text: situacao(prox) === "futuro" ? "Próximo especial" : "Hoje" }),
+    el("b", { text: dataBR(prox.dia) }),
+    el("span", { class: "prox-lista" }, doDia.map(p => el("span", { text: `${p.nome}${p.aPartirDas ? " · " + horaTxt(p.aPartirDas) : ""}` }))));
+  c.hidden = false;
+}
+
+/* ---------- menu no celular ---------- */
+function menuCelular() {
+  const bt = $("#btnMenu"), menu = $("#menuCel"), topo = $("#topo");
+  const fechar = () => { menu.hidden = true; bt.setAttribute("aria-expanded", "false"); topo.classList.remove("menu-aberto"); };
+  bt.onclick = () => {
+    const abrir = menu.hidden;
+    menu.hidden = !abrir; bt.setAttribute("aria-expanded", String(abrir)); topo.classList.toggle("menu-aberto", abrir);
+    if (abrir) menu.querySelector("a").focus();
+  };
+  menu.querySelectorAll("a").forEach(a => a.addEventListener("click", fechar));
+  addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { fechar(); bt.focus(); } });
+}
+
+/* ---------- política de privacidade ---------- */
+function montarPolitica() {
+  const P = t => el("p", { text: t }), H = t => el("h3", { text: t });
+  const ul = (...l) => el("ul", {}, l.map(t => el("li", { text: t })));
+  const comIA = !!ATENDENTE_URL;
+  document.querySelectorAll("[data-ia-curto]").forEach(e => e.textContent = IA.curto);
+  $("#textoPolitica").append(
+    P(`Última atualização: ${LOJA.atualizadoEm}. Esta política vale para este site de ${LOJA.nome}, de responsabilidade de ${LOJA.responsavel}, em ${LOJA.cidade}.`),
+    H("1. O que este site coleta"),
+    P("Para ver o cardápio e montar o pedido, o site não coleta nada. Ele não tem cadastro, login, cookies, ferramentas de estatística (como Google Analytics), pixel de anúncios nem fontes ou imagens carregadas de outros sites." + (comIA ? " A única exceção é o atendente virtual (seção 4), que só funciona se você tocar em “Começar conversa”." : "")),
+    P("O pedido que você monta (pratos, nome, horário e observações) fica só na memória do seu navegador e some quando você fecha a página."),
+    P("Como todo site, a empresa que hospeda estas páginas pode registrar dados técnicos de acesso (como endereço IP, navegador e horário) por segurança, conforme a política dela."),
+    H("2. Quando você envia o pedido"),
+    P("Ao tocar em “Enviar pedido pelo WhatsApp”, o site abre o WhatsApp com a mensagem já escrita. Só você decide se envia. Se enviar, recebemos pelo WhatsApp:"),
+    ul("o seu número de telefone e o nome do seu perfil no WhatsApp;", "o nome para retirada, os pratos, o horário e as observações que você escreveu."),
+    P("Usamos esses dados só para preparar e confirmar o seu pedido e entregá-lo na retirada, e para responder às suas dúvidas. Não vendemos, não emprestamos e não usamos para propaganda sem você pedir."),
+    H("3. Quem mais recebe esses dados"),
+    ul(...[
+      "WhatsApp (Meta Platforms): é por onde a mensagem passa. O tratamento feito por eles segue a política de privacidade do próprio WhatsApp.",
+      "Instagram (Meta) e o serviço de mapas só recebem algo se você tocar nos links deles; aí vale a política de cada um.",
+      ...(comIA ? [
+        `${IA.empresa}: é a operadora que gera as respostas do atendente virtual e recebe as mensagens da conversa.`,
+        "Cloudflare, Inc. (EUA): hospeda o intermediário técnico do atendente. Recebe as mensagens em trânsito e dados de conexão, como o IP.",
+      ] : []),
+    ]),
+    P("Fora esses, ninguém mais recebe os seus dados."),
+    ...(comIA ? [
+      H("4. Atendente virtual com inteligência artificial"),
+      P(`O atendente é uma IA (${IA.modelo}), não uma pessoa. Ele só conhece o cardápio, o endereço e como pedir. Ele pode errar: preço, ingredientes e disponibilidade só valem depois de confirmados no WhatsApp. Ele não fecha pedido: quem envia o pedido é você.`),
+      ul("O que é tratado: as mensagens que você digita, as respostas e dados técnicos da conexão (IP, navegador, horário).",
+         "Para quê: responder dúvidas e ajudar a montar o pedido. O IP serve só para limitar o número de mensagens e evitar abuso.",
+         "Base legal (LGPD): para a conversa, procedimentos preliminares a um contrato feitos a seu pedido (art. 7º, V). Para o limite por IP e a segurança, legítimo interesse (art. 7º, IX).",
+         "Transferência internacional: as mensagens são processadas nos Estados Unidos e possivelmente em outros países, porque isso é necessário para atender ao seu pedido (art. 33, IX). Você é avisado antes de começar a conversa.",
+         `Por quanto tempo: no seu navegador, até você fechar a aba. No nosso intermediário, o conteúdo não é gravado nem registrado, e o IP fica só na memória temporária e depois é descartado. Pedimos à ${IA.curto} que não guarde a conversa para uso próprio, mas ela pode manter registros por um tempo para segurança, conforme a política dela; o mesmo vale para a Cloudflare. Nós não recebemos nem lemos as conversas.`,
+         "Não digite: CPF, RG, número de cartão, senhas, endereço completo nem dados de saúde (alergias, doenças, remédios). Para alergias ou restrições, fale direto com a nossa equipe pelo WhatsApp.",
+         "Se alguém mencionar autolesão ou suicídio, o atendente não continua a conversa sobre comida e indica o CVV (188, ligação gratuita, 24 horas). Essa mensagem aparece no seu próprio navegador, sem enviar o que você escreveu.",
+         "O atendente não é destinado a menores de 18 anos. O chat é opcional: o cardápio e o pedido funcionam do mesmo jeito sem ele."),
+      P("As fotos dos pratos são ilustrativas."),
+    ] : [
+      H("4. Inteligência artificial"),
+      P("Não usamos inteligência artificial para ler, analisar ou responder os seus pedidos. Quem responde no WhatsApp é a nossa equipe. As fotos dos pratos são ilustrativas."),
+    ]),
+    H("5. Por quanto tempo guardamos"),
+    P("As conversas ficam no WhatsApp do estabelecimento pelo tempo necessário para atender você e resolver qualquer problema com o pedido. Se quiser que apaguemos a nossa conversa, é só pedir pelo WhatsApp."),
+    H("6. Seus direitos (LGPD — Lei 13.709/2018)"),
+    P("Você pode pedir a qualquer momento para saber quais dados temos, corrigir, apagar ou deixar de receber mensagens nossas. Fale com a gente:"),
+    el("p", {}, el("a", { href: linkWhats(), target: "_blank", rel: "noopener noreferrer", text: `WhatsApp ${LOJA.whatsappExibir}` }), document.createTextNode(` · ${LOJA.endereco}`)),
+    ...(comIA ? [P(`Como não guardamos as conversas do atendente, não temos como consultá-las nem apagá-las. Fechar a aba apaga a sua cópia. Para os dados que ficam com a ${IA.curto} ou a Cloudflare, você também pode usar os canais de privacidade desses fornecedores.`)] : []),
+    P("Se achar que não resolvemos, você também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD)."),
+    H("7. Mudanças"),
+    P("Se o site passar a coletar algum dado (por exemplo, pagamento online ou cadastro), esta política será atualizada antes, com a data de atualização no topo.")
+  );
+}
+
+/* ---------- atendente virtual (IA) ---------- */
+const APOIO_CVV = "Sinto muito que você esteja passando por isso. Você não está sozinho(a). Converse agora com o CVV: ligue 188 (ligação gratuita, 24 horas) ou acesse cvv.org.br. Se houver risco imediato, ligue 192 (SAMU) ou vá ao pronto-socorro mais próximo.";
+const RISCO = /(suic[ií]d|me\s+matar|tirar\s+(a\s+)?minha\s+(pr[óo]pria\s+)?vida|quero\s+morrer(?!\s+de\s+(fome|rir|tanto|vontade|saudade|calor|frio|sono|curiosidade))|n[ãa]o\s+quero\s+(mais\s+)?viver|me\s+cortar|acabar\s+com\s+(a\s+)?minha\s+vida|autoles)/i;
+const conversa = []; // só na memória desta aba
+let chatOcupado = false;
+
+function balao(texto, quem, extra = "") {
+  const b = el("div", { class: `msg ${quem} ${extra}`.trim(), text: texto });
+  $("#chatLog").append(b); b.scrollIntoView({ block: "end" });
+  return b;
+}
+function sugestoesChat(lista) {
+  const ok = [];
+  for (const s of lista || []) {
+    const prato = PRATOS.find(p => p.id === s.pratoId);
+    if (!prato || situacao(prato) === "encerrado") continue;
+    let op = null;
+    if (prato.opcoes) { op = prato.opcoes.lista.find(o => o.nome === s.sabor); if (!op) continue; }
+    ok.push({ prato, op, qtd: Math.min(Math.max(parseInt(s.qtd) || 1, 1), 20) });
+  }
+  if (!ok.length) return;
+  const box = el("div", { class: "sugs" });
+  ok.forEach(({ prato, op, qtd }) => {
+    const b = el("button", { class: "sug", type: "button" },
+      el("span", { class: "mais", "aria-hidden": "true", text: "+" }),
+      `Adicionar ${qtd}x ${prato.nome}${op ? " — " + op.nome : ""}`);
+    b.onclick = () => { if (b.getAttribute("aria-disabled")) return; for (let i = 0; i < qtd; i++) adicionar(prato, op); b.setAttribute("aria-disabled", "true"); b.firstChild.textContent = "✓"; b.lastChild.textContent = "No pedido"; botaoFinalizar(); };
+    box.append(b);
+  });
+  $("#chatLog").append(box); box.scrollIntoView({ block: "end" });
+}
+/* O que já está na sacola, para a IA saber (só ids, sabores e quantidades: nada de nome ou horário). */
+function pedidoParaIA() {
+  return sacola.map(l => ({ pratoId: l.item.id, sabor: l.op ? l.op.nome : null, qtd: l.qtd })).slice(0, 20);
+}
+/* Botão no chat que leva à sacola. Só um por vez, sempre no fim da conversa. */
+function botaoFinalizar() {
+  document.querySelectorAll("#chatLog .finalizar").forEach(b => b.remove());
+  if (!sacola.length) return;
+  const n = sacola.reduce((a, l) => a + l.qtd, 0);
+  const b = el("button", { class: "finalizar", type: "button" },
+    el("span", { text: `Revisar pedido e enviar pelo WhatsApp` }), el("small", { text: `${n} ${n === 1 ? "item" : "itens"} · você confere nome e horário antes` }));
+  b.onclick = () => { $("#dlgChat").close(); $("#dlgSacola").showModal(); $("#fNome").focus(); };
+  $("#chatLog").append(b); b.scrollIntoView({ block: "end" });
+}
+async function enviarChat(texto) {
+  texto = texto.trim().slice(0, 500);
+  if (!texto || chatOcupado) return;
+  balao(texto, "eu");
+  if (RISCO.test(texto)) { balao(APOIO_CVV, "ia", "apoio"); return; } // não envia nada para fora
+  conversa.push({ role: "user", content: texto });
+  while (conversa.length > 20) conversa.shift();
+  chatOcupado = true;
+  const pensando = balao("digitando…", "ia", "digitando");
+  const ctrl = new AbortController(); const tempo = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const r = await fetch(ATENDENTE_URL.replace(/\/$/, "") + "/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
+      body: JSON.stringify({ mensagens: conversa, cardapio: { loja: LOJA, pratos: PRATOS }, pedido: pedidoParaIA() }),
+    });
+    const j = await r.json();
+    pensando.remove();
+    const resp = typeof j.resposta === "string" ? j.resposta : "Não consegui responder agora.";
+    balao(resp, "ia", j.apoio ? "apoio" : "");
+    if (!j.apoio && r.ok) conversa.push({ role: "assistant", content: resp });
+    else conversa.pop();
+    sugestoesChat(j.sugestoes);
+    if (j.finalizar) botaoFinalizar();
+  } catch {
+    pensando.remove(); conversa.pop();
+    const b = balao("O atendente está indisponível agora. ", "ia");
+    b.append(el("a", { href: linkWhats(), target: "_blank", rel: "noopener noreferrer", text: "Fale com a gente pelo WhatsApp." }));
+  } finally { clearTimeout(tempo); chatOcupado = false; }
+}
+function iniciarChat() {
+  if (!ATENDENTE_URL) return; // desligado: nada aparece
+  const fab = $("#chatFab"); fab.hidden = false; document.body.classList.add("tem-chat");
+  fab.onclick = () => { $("#dlgChat").showModal(); if (conversa.length) botaoFinalizar(); (conversa.length || !$("#chatArea").hidden ? $("#chatTexto") : $("#chatComecar")).focus(); };
+  $("#chatComecar").onclick = () => {
+    $("#chatAviso").hidden = true; $("#chatArea").hidden = false;
+    balao(`Oi! Sou o atendente virtual (uma IA) do ${LOJA.nome}. Posso falar dos pratos, sabores, datas e de como pedir. O que você quer saber?`, "ia");
+    ["O que tem no cardápio?", "Quais os sabores da batata?", "Me ajuda a montar o pedido", "Onde fica?"].forEach(t => {
+      const c = el("button", { type: "button", text: t }); c.onclick = () => enviarChat(t); $("#chatChips").append(c);
+    });
+    $("#chatTexto").focus();
+  };
+  $("#chatForm").onsubmit = e => { e.preventDefault(); const i = $("#chatTexto"); enviarChat(i.value); i.value = ""; };
+}
+
+/* ---------- utilidades ---------- */
+let tAviso;
+function aviso(m) { const t = $("#toast"); (document.querySelector("dialog[open]") || document.body).append(t); t.textContent = m; t.classList.add("on"); clearTimeout(tAviso); tAviso = setTimeout(() => t.classList.remove("on"), 1800); }
+
+function iniciar() {
+  const insta = `https://instagram.com/${LOJA.instagram}`;
+  const mapa = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(LOJA.endereco.replaceAll("·", ","));
+  const waze = "https://waze.com/ul?navigate=yes&q=" + encodeURIComponent(LOJA.endereco.replaceAll("·", ","));
+  $("#heroChef").textContent = LOJA.chef;
+  $("#sobreChef").textContent = LOJA.chef;
+  $("#sobreCidade").textContent = LOJA.cidade;
+  $("#sobreTexto").textContent = LOJA.sobre;
+  $("#instaUser").textContent = LOJA.instagram;
+  $("#atInstaUser").textContent = "@" + LOJA.instagram;
+  $("#atWhatsNum").textContent = LOJA.whatsappExibir;
+  ["#atWhats", "#menuWhats", "#duvWhats"].forEach(s => $(s).href = linkWhats());
+  ["#atInsta", "#faixaInsta"].forEach(s => $(s).href = insta);
+  $("#atMapa").href = mapa;
+  $("#linkWaze").href = waze;
+  $("#heroCidade").textContent = LOJA.cidade;
+  ["#heroWhats", "#rodWhats", "#rodWhatsIc"].forEach(s => $(s).href = linkWhats());
+  $("#rodWhats").append(LOJA.whatsappExibir);
+  $("#rodEndereco").textContent = LOJA.endereco;
+  $("#enderecoTxt").textContent = LOJA.endereco;
+  $("#linkMapa").href = mapa;
+  $("#rodInsta").href = insta;
+  $("#rodInsta2").href = insta;
+  $("#linkInstaCardapio").href = insta;
+  $("#copy").textContent = `© ${new Date().getFullYear()} ${LOJA.nome} · ${LOJA.cidade} · Atualizado em ${LOJA.atualizadoEm}`;
+
+  const grade = $("#grade");
+  PRATOS.forEach(p => grade.append(cartao(p)));
+  PRATOS.filter(p => situacao(p) !== "encerrado").forEach(p => $("#rodPratos").append(el("li", {}, el("a", { href: "#cardapio", text: p.dia ? `${p.nome} · ${dataBR(p.dia)}` : p.nome }))));
+  abas(); agenda(); proximo(); menuCelular();
+  faixa(); montarPolitica(); atualizar(); iniciarChat();
+
+  $("#abrirSacola").onclick = () => $("#dlgSacola").showModal();
+  document.querySelectorAll("[data-politica]").forEach(b => b.onclick = () => $("#dlgPolitica").showModal());
+  document.querySelectorAll("[data-fechar]").forEach(b => b.onclick = () => b.closest("dialog").close());
+  document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+  $("#topoPedir").onclick = e => { if (sacola.length) { e.preventDefault(); $("#dlgSacola").showModal(); } };
+  // apagar pede um segundo toque (sem confirm(), que alguns navegadores bloqueiam)
+  let tLimpar;
+  $("#limpar").onclick = () => {
+    const bt = $("#limpar");
+    if (!bt.dataset.certeza) { bt.dataset.certeza = "1"; bt.textContent = "Toque de novo para apagar tudo"; clearTimeout(tLimpar); tLimpar = setTimeout(() => { delete bt.dataset.certeza; bt.textContent = "Limpar pedido"; }, 4000); return; }
+    clearTimeout(tLimpar); delete bt.dataset.certeza; bt.textContent = "Limpar pedido";
+    sacola.length = 0; atualizar(); $("#dlgSacola").close(); $("#tCardapio").focus(); aviso("Pedido apagado");
+  };
+  $("#fNome").addEventListener("input", () => { $("#erroNome").hidden = true; $("#fNome").removeAttribute("aria-invalid"); });
+  // link de verdade (abre fora da página); o texto do pedido entra na hora do toque
+  $("#enviar").onclick = e => {
+    if (!sacola.length) { e.preventDefault(); return; }
+    if (!$("#fNome").value.trim()) {
+      e.preventDefault();
+      $("#erroNome").hidden = false; $("#fNome").setAttribute("aria-invalid", "true");
+      $("#fNome").scrollIntoView({ block: "center" }); $("#fNome").focus(); return;
+    }
+    $("#enviar").href = linkWhats(mensagemWhats());
+  };
+
+  // topo com vidro ao rolar
+  const topo = $("#topo");
+  const aoRolar = () => topo.classList.toggle("rolou", scrollY > 30);
+  addEventListener("scroll", aoRolar, { passive: true }); aoRolar();
+
+  // aparecer ao rolar
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("vis"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".rev").forEach(r => io.observe(r));
+}
+iniciar();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  // Atendente virtual — Lá em Casa Comida Caseira
+  "name": "laemcasa",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // A política de privacidade promete que o conteúdo das conversas não é registrado.
+  // Mantenha os logs DESLIGADOS. Não use `wrangler tail`, Logpush nem Tail Workers.
+  "observability": { "enabled": false, "logs": { "enabled": false } },
+  // O mesmo Worker serve o site (pasta publico/, montada com `npm run montar`) e o atendente em /chat.
+  // No site, use ATENDENTE_URL = "." para falar com este mesmo endereço.
+  "assets": { "directory": "./publico", "binding": "ASSETS", "run_worker_first": ["/chat"] },
+  // Limite por IP que vale em todos os servidores da Cloudflare: 10 mensagens por minuto.
+  "ratelimits": [{ "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
+  "vars": {
+    // Endereços onde o site fica hospedado, separados por vírgula (sem barra no fim)
+    "ORIGENS_PERMITIDAS": "https://laemcasa.laemcasacaseira.workers.dev",
+    // Qual IA responde: "openai" ou "anthropic". Mude também ATENDENTE_IA no index.html (política de privacidade).
+    "PROVEDOR": "openai",
+    // Modelo da OpenAI (confira os nomes atuais em platform.openai.com/docs/models)
+    "MODELO_OPENAI": "gpt-5-mini"
+  }
+  // Segredo (não coloque aqui): npx wrangler secret put OPENAI_API_KEY
+  // Se PROVEDOR for "anthropic": npx wrangler secret put ANTHROPIC_API_KEY
+}
