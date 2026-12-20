@@ -28,13 +28,24 @@ conf("só um botão de finalizar na conversa", (await p.locator(".finalizar").co
 if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO });
 await p.click(".finalizar");
 conf("abre a sacola com o foco no nome", await p.evaluate(() => document.querySelector("#dlgSacola").open && document.activeElement.id === "fNome"));
-await p.fill("#fNome", "Ana"); 
-const [nova] = await Promise.all([ctx.waitForEvent("page").catch(() => null), p.click("#enviar")]);
+await p.fill("#fNome", "Ana");
+let [nova] = await Promise.all([ctx.waitForEvent("page", { timeout: 1500 }).catch(() => null), p.click("#enviar")]);
+conf("sem horário e pagamento o pedido não sai (erros na tela)", !nova && (await p.getAttribute("#enviar", "href")) === "#" && await p.isVisible("#fHora0e") && await p.isVisible("#erroPag"));
+await p.fill("#fHora0", "08:00"); await p.click("#enviar");
+conf("horário antes do início é recusado", /começa às 11h/.test(await p.textContent("#fHora0e")));
+await p.fill("#fHora0", "12:30"); await p.fill("#fHora1", "19:00");
+await p.click('.op-pag:has-text("Dinheiro")'); await p.fill("#fTroco", "100"); await p.click(".lembrar");
+conf("prévia mostra a mensagem antes de enviar", /Retirada às 12h30/.test(await p.textContent("#previa")));
+[nova] = await Promise.all([ctx.waitForEvent("page").catch(() => null), p.click("#enviar")]);
 const href = await p.getAttribute("#enviar", "href"); const msg = decodeURIComponent(href.split("text=")[1] || "");
 conf("link do WhatsApp com o número da loja", href.includes("5519996408807"));
-conf("mensagem com 2 batatas Especial do chef e 1 dobradinha e o nome", /2x Batata recheada no pote.*Especial do chef/.test(msg) && /1x Dobradinha/.test(msg) && msg.includes("Ana"));
+conf("mensagem organizada: nome, dois horários, itens com sabor, total, pagamento com troco", /2x Batata recheada no pote[\s\S]*↳ Especial do chef/.test(msg) && /1x Dobradinha/.test(msg) && msg.includes("*Nome:* Ana")
+  && /ALMOÇO[\s\S]*Retirada às 12h30/.test(msg) && /NOITE[\s\S]*Retirada às 19h/.test(msg) && /Dinheiro \(troco para R\$\s?100,00\)/.test(msg) && msg.includes("*Itens:* 3"));
 nova && await nova.close();
 await p.goto("http://localhost:8787/"); await p.waitForTimeout(300);
+conf("“lembrar” guarda só nome e pagamento neste aparelho", await p.evaluate(() => localStorage.getItem("laemcasa:cliente")) === JSON.stringify({ nome: "Ana", pag: "Dinheiro" }) && await p.inputValue("#fNome") === "Ana");
+await p.evaluate(() => document.querySelector("#dlgSacola").showModal()); await p.click("#esquecer");
+conf("“esquecer” apaga do aparelho", await p.evaluate(() => localStorage.getItem("laemcasa:cliente")) === null);
 const cab = (await (await ctx.request.get("http://localhost:8787/")).headers());
 conf("regras de segurança (CSP) ativas", (cab["content-security-policy"] || "").includes("connect-src 'self'"));
 conf("nada carregado de fora do site", externos.filter(u => !u.startsWith("https://wa.me") && !u.startsWith("https://api.whatsapp")).length === 0);

@@ -9,7 +9,7 @@
 | Dependências | `npm audit` | 0 vulnerabilidades. Versões agora travadas (`package-lock.json`, sem `latest`). |
 | Senhas e chaves no código | Busca por chaves (OpenAI, Anthropic, GitHub, AWS, chaves privadas) em todo o histórico do git dos dois repositórios | Nada encontrado. Só existe um exemplo `sk-ant-...` num comentário. |
 | Fotos | Leitura dos metadados (EXIF/GPS) | Nenhuma localização ou autor nas imagens. |
-| Cookies e dados no aparelho | Navegador real, depois de montar um pedido e usar o chat | 0 cookies, nada em localStorage, sessionStorage, IndexedDB, cache ou service worker. |
+| Cookies e dados no aparelho | Navegador real, depois de montar um pedido e usar o chat | 0 cookies. Nada fica guardado no aparelho, a não ser que o cliente marque “Lembrar só neste celular”: aí ficam só o nome e a forma de pagamento, no próprio navegador, com botão para apagar (testado). |
 | Contato com outros sites | Registro de toda requisição do navegador | Só o próprio site. O WhatsApp só é aberto quando o cliente toca em enviar. |
 | Injeção de código (XSS) | `<img onerror>` e `<script>` digitados no nome, nas observações e no chat | Aparecem como texto e não executam. O site não usa `innerHTML`. |
 | Proteção dos scripts (CSP) | Cabeçalhos do servidor e erros no navegador | Só rodam os scripts do próprio site, conferidos por hash (antes: `unsafe-inline`). Também bloqueia o site dentro de iframe e o envio de formulários para fora. HTTPS obrigatório (HSTS). |
@@ -20,7 +20,7 @@
 | O que o chat envia | Conteúdo da requisição | Só a conversa e os itens da sacola, sem nome, telefone ou dados do aparelho. |
 | Registros (logs) | Log do servidor depois dos testes | Nenhum texto de conversa registrado. Observabilidade desligada. |
 | Pedido no WhatsApp | Link gerado | Vai só para wa.me/5519996408807, com o texto que o cliente vê antes de enviar. |
-| Testes automáticos | `npm test` (27 verificações) e `npm run test:site` (15) | Todos passam. |
+| Testes automáticos | `npm test` (27 verificações) e `npm run test:site` (20) | Todos passam. |
 
 ## Correções feitas nesta auditoria
 1. CSP com hash dos scripts, sem `unsafe-inline`, e mais `object-src 'none'`, HSTS e `Cross-Origin-Opener-Policy`.
@@ -31,6 +31,7 @@
 6. `robots.txt`, `sitemap.xml` e endereço canônico do site.
 7. **Termos de uso** (rodapé e sacola): o pedido só vale depois de confirmado no WhatsApp com valor e pagamento, disponibilidade, somente retirada, cancelamento, alergias, fotos ilustrativas, IA pode errar, uso proibido do site, Procon e consumidor.gov.br, foro do consumidor.
 8. Rodapé com endereço, WhatsApp e (quando preenchido) nome e CNPJ ou CPF de quem vende.
+10. **Checkout em etapas**: horário de retirada obrigatório (um por data ou período, sem aceitar horário antes do início nem que já passou), pagamento obrigatório (Pix ou dinheiro, com troco), prévia da mensagem e pedido organizado automaticamente no WhatsApp.
 9. **Trava de publicação**: `npm run deploy` se recusa a publicar sem o nome e o CNPJ ou CPF de quem vende, e avisa quando faltam preços.
 
 ## Leis de consumo e da internet

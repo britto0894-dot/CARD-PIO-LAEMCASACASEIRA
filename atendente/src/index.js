@@ -85,6 +85,7 @@ function limparCardapio(c) {
     loja: {
       nome: texto(loja.nome, 80), endereco: texto(loja.endereco, 160),
       whatsapp: texto(loja.whatsappExibir, 30), instagram: texto(loja.instagram, 40),
+      pagamentos: (Array.isArray(loja.pagamentos) ? loja.pagamentos : []).slice(0, 5).map(f => texto(f, 30)),
     },
     pratos: pratos.map(p => ({
       id: texto(p.id, 40), nome: texto(p.nome, 80), periodo: texto(p.periodo, 30),
@@ -121,7 +122,7 @@ O QUE VOCÊ FAZ
 - Lembre que o pedido é enviado pelo próprio cliente no WhatsApp, pela sacola do site, e que atendemos SOMENTE RETIRADA (sem entrega).
 
 REGRAS QUE NÃO MUDAM
-- Use só as informações do cardápio abaixo. Nunca invente pratos, ingredientes, preços, promoções, descontos, horários de funcionamento, formas de pagamento, prazos, avaliações ou "mais pedidos". Se o preço for null, diga que o valor é confirmado pelo WhatsApp.
+- Use só as informações do cardápio abaixo. Nunca invente pratos, ingredientes, preços, promoções, descontos, horários de funcionamento, formas de pagamento, prazos, avaliações ou "mais pedidos". Se o preço for null, diga que o valor é confirmado pelo WhatsApp. Formas de pagamento: só as de loja.pagamentos, pagas na retirada; se a lista estiver vazia, diga que é combinado pelo WhatsApp.
 - Nada de urgência falsa ("últimas unidades", "corre que acaba").
 - Não peça nome, telefone, CPF, endereço, cartão ou qualquer documento. Se o cliente mandar algum desses dados, diga que não precisa e que ele não deve enviar isso aqui.
 - Alergias, intolerâncias, dietas e saúde: nunca garanta que um prato "não contém" algo nem que é seguro. Diga que a cozinha é compartilhada, pode haver traços, e que é preciso confirmar direto com a equipe pelo WhatsApp ${cardapio.loja.whatsapp}. Se houver sinal de reação alérgica grave, oriente ligar 192 (SAMU).
