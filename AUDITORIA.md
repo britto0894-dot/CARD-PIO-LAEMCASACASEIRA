@@ -20,7 +20,7 @@
 | O que o chat envia | Conteúdo da requisição | Só a conversa e os itens da sacola, sem nome, telefone ou dados do aparelho. |
 | Registros (logs) | Log do servidor depois dos testes | Nenhum texto de conversa registrado. Observabilidade desligada. |
 | Pedido no WhatsApp | Link gerado | Vai só para wa.me/5519996408807, com o texto que o cliente vê antes de enviar. |
-| Testes automáticos | `npm test` (31 verificações) e `npm run test:site` (15) | Todos passam. |
+| Testes automáticos | `npm test` (27 verificações) e `npm run test:site` (15) | Todos passam. |
 
 ## Correções feitas nesta auditoria
 1. CSP com hash dos scripts, sem `unsafe-inline`, e mais `object-src 'none'`, HSTS e `Cross-Origin-Opener-Policy`.
@@ -29,6 +29,22 @@
 4. Versões das dependências travadas, contra pacote adulterado.
 5. Política de privacidade completada: hospedagem (Cloudflare), base legal do pedido (art. 7º, V), lista completa dos direitos do art. 18, prazo de resposta de 15 dias, canal no lugar de encarregado (DPO; pequeno negócio, Resolução CD/ANPD nº 2/2022), seção de segurança e de aviso de incidente.
 6. `robots.txt`, `sitemap.xml` e endereço canônico do site.
+7. **Termos de uso** (rodapé e sacola): o pedido só vale depois de confirmado no WhatsApp com valor e pagamento, disponibilidade, somente retirada, cancelamento, alergias, fotos ilustrativas, IA pode errar, uso proibido do site, Procon e consumidor.gov.br, foro do consumidor.
+8. Rodapé com endereço, WhatsApp e (quando preenchido) nome e CNPJ ou CPF de quem vende.
+9. **Trava de publicação**: `npm run deploy` se recusa a publicar sem o nome e o CNPJ ou CPF de quem vende, e avisa quando faltam preços.
+
+## Leis de consumo e da internet
+| Exigência | Situação |
+|---|---|
+| Decreto 7.962/2013, art. 2º: nome e CNPJ/CPF, endereço e contato de quem vende | Endereço e WhatsApp já no rodapé e nos termos. **Falta o CNPJ ou CPF**: o site não publica sem ele. |
+| CDC, arts. 6º, III e 31: preço claro na oferta | **Falta definir os preços.** Até lá o site diz "Valor a confirmar no WhatsApp" e os termos garantem que o cliente não paga nada que não tenha aceitado. O certo é preencher os preços antes de divulgar. |
+| CDC: informação sobre riscos (alergias) | Aviso de cozinha compartilhada nos termos e no atendente. |
+| CDC: canal de atendimento e reclamação | WhatsApp, Procon e consumidor.gov.br nos termos. |
+| Marco Civil, art. 7º: informação clara sobre coleta e uso de dados | Política de privacidade completa. |
+| Marco Civil, art. 15: guarda de registros de acesso por 6 meses (para empresa com fins econômicos) | **Ponto para o advogado ou contador decidir.** Hoje o site não guarda registros, para proteger a privacidade; a Cloudflare tem os dela. Se for exigido, dá para ligar um registro só de IP e horário, sem o conteúdo, e ajustar a política. |
+| LGPD | Ver a política. Responsável: Rafael Cardoso. |
+
+Esta auditoria é técnica. Não substitui um advogado: antes de divulgar, vale um profissional ler os Termos e a Política, principalmente por causa do art. 15 do Marco Civil.
 
 ## O que esta auditoria NÃO cobre (ainda não dá para testar daqui)
 - **O site publicado.** Ainda não está no ar. Depois de publicar, repetir os testes de cabeçalhos e do chat no endereço real.
@@ -36,7 +52,8 @@
 - **O celular do restaurante.** Os pedidos ficam no WhatsApp dele: bloqueio de tela e backup protegido.
 - **O que a OpenAI, a Cloudflare e a Meta fazem** com os dados, que segue a política de cada uma (está dito na política do site).
 
-## O que o dono precisa fazer antes de ligar o chat
+## O que o dono precisa fazer antes de publicar e de ligar o chat
+0. Preencher `razaoSocial` e `documento` (CNPJ ou CPF) e os preços no `index.html`.
 1. Definir um **limite de gasto** na OpenAI (ex.: US$ 10/mês).
 2. Ligar a **verificação em duas etapas** na Cloudflare, na OpenAI, no GitHub e no WhatsApp.
 3. Guardar a chave da OpenAI **só** como segredo do Worker (`OPENAI_API_KEY`), nunca no código.

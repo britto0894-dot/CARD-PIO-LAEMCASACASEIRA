@@ -17,8 +17,9 @@
 <meta property="og:site_name" content="Lá em Casa Comida Caseira">
 <meta property="og:title" content="Lá em Casa Comida Caseira · Conchal – SP">
 <meta property="og:description" content="Especiais do Chef Rafael Cardoso. Pedido pelo WhatsApp, somente retirada.">
-<!-- og:image precisa ser endereço completo depois de hospedado (ex.: https://SEU-DOMINIO/img/dobradinha.jpg) -->
-<meta property="og:image" content="img/dobradinha.jpg">
+<!-- se o endereço do site mudar, troque aqui, no canonical e em atendente/montar.mjs (SITE) -->
+<meta property="og:url" content="https://laemcasa.laemcasacaseira.workers.dev/">
+<meta property="og:image" content="https://laemcasa.laemcasacaseira.workers.dev/img/dobradinha.jpg">
 <meta property="og:image:alt" content="Dobradinha com arroz do Lá em Casa Comida Caseira">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -296,7 +297,7 @@
       <div class="cols">
         <div><h3>Navegar</h3><ul><li><a href="#cardapio">Cardápio</a></li><li><a href="#sobre">Sobre</a></li><li><a href="#horarios">Horários</a></li><li><a href="#retirada">Onde retirar</a></li><li><a href="#duvidas">Dúvidas</a></li></ul></div>
         <div><h3>Próximos pratos</h3><ul id="rodPratos"></ul></div>
-        <div><h3>Informações</h3><ul><li><button type="button" data-politica>Política de privacidade</button></li><li><a id="rodInsta2" target="_blank" rel="noopener noreferrer">Instagram</a></li></ul></div>
+        <div><h3>Informações</h3><ul><li><button type="button" data-politica>Política de privacidade</button></li><li><button type="button" data-termos>Termos de uso</button></li><li><a id="rodInsta2" target="_blank" rel="noopener noreferrer">Instagram</a></li></ul></div>
       </div>
     </div>
     <div class="palavra" aria-hidden="true">Lá em Casa</div>
@@ -329,7 +330,7 @@
       <button class="pill" type="button" id="chatComecar">Começar conversa <span class="seta" aria-hidden="true">→</span></button>
       <button class="btn-neutro" type="button" data-fechar>Agora não</button>
     </div>
-    <button class="link-pol" type="button" data-politica>Política de privacidade</button>
+    <button class="link-pol" type="button" data-politica>Política de privacidade</button> · <button class="link-pol" type="button" data-termos>Termos de uso</button>
   </div>
   <div class="chat-area" id="chatArea" hidden>
     <div class="chat-log" id="chatLog" aria-live="polite"></div>
@@ -371,6 +372,11 @@
   <div class="dlg-corpo politica" id="textoPolitica"></div>
 </dialog>
 
+<dialog id="dlgTermos" aria-labelledby="tTermos">
+  <div class="dlg-cab"><h2 id="tTermos">Termos de uso</h2><button class="fechar" type="button" data-fechar aria-label="Fechar">×</button></div>
+  <div class="dlg-corpo politica" id="textoTermos"></div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -381,6 +387,10 @@
 const LOJA = {
   nome: "Lá em Casa Comida Caseira",
   responsavel: "Rafael Cardoso",            // quem responde pelos dados (LGPD)
+  // Obrigatório por lei para vender pela internet (Decreto 7.962/2013, art. 2º): nome e CNPJ (ou CPF) de quem vende.
+  // O site não é publicado enquanto isto estiver vazio (atendente/montar.mjs confere).
+  razaoSocial: "",                          // ex.: "Rafael Cardoso 12345678900" (nome do MEI) ou o nome da empresa
+  documento: "",                            // ex.: "CNPJ 12.345.678/0001-90" ou "CPF 123.456.789-00"
   chef: "Chef Rafael Cardoso",
   whatsapp: "5519996408807",                // só números: 55 + DDD + número
   whatsappExibir: "(19) 99640-8807",
@@ -685,6 +695,35 @@ function menuCelular() {
 }
 
 /* ---------- política de privacidade ---------- */
+function montarTermos() {
+  const P = t => el("p", { text: t }), H = t => el("h3", { text: t });
+  const quem = [LOJA.razaoSocial, LOJA.documento].filter(Boolean).join(", ");
+  $("#textoTermos").append(
+    P(`Última atualização: ${LOJA.atualizadoEm}. Ao usar este site você concorda com estes termos. Eles não tiram nenhum direito seu como consumidor.`),
+    H("1. Quem somos"),
+    P(`${LOJA.nome}` + (quem ? ` (${quem})` : "") + `, responsável: ${LOJA.responsavel}. Endereço: ${LOJA.endereco}. Atendimento: WhatsApp ${LOJA.whatsappExibir}.`),
+    H("2. Como funciona o pedido"),
+    P("O site serve para você ver o cardápio e montar a mensagem do pedido. Nada é cobrado nem pago no site."),
+    P("O pedido só vale depois que confirmarmos pelo WhatsApp o que você pediu, o valor total, a forma de pagamento e o horário de retirada. Até essa confirmação, nenhum dos dois lados tem obrigação, e você não paga nada que não tenha aceitado."),
+    H("3. Preços e disponibilidade"),
+    P("Quando o preço aparece no site, é o valor do prato para aquela data. Quando aparece “Valor a confirmar”, informamos o valor pelo WhatsApp antes de você confirmar. Os pratos são feitos em quantidade limitada para cada data: se acabar, avisamos e o pedido não é cobrado."),
+    H("4. Retirada"),
+    P("Atendemos somente retirada, no endereço acima, no horário combinado na confirmação. Não fazemos entrega."),
+    H("5. Cancelamento e problemas com o pedido"),
+    P("Se quiser cancelar ou mudar o pedido, avise pelo WhatsApp o quanto antes. Se o prato vier errado ou com problema, fale com a gente na hora da retirada ou pelo WhatsApp para resolvermos. Valem sempre os seus direitos do Código de Defesa do Consumidor (Lei 8.078/1990)."),
+    H("6. Alergias e ingredientes"),
+    P("Nossa cozinha é compartilhada e pode haver traços de qualquer ingrediente. Se você tem alergia ou restrição alimentar, avise no pedido e confirme os ingredientes com a nossa equipe pelo WhatsApp antes de pedir."),
+    H("7. Fotos e atendente virtual"),
+    P("As fotos dos pratos são ilustrativas. O atendente virtual (quando aparece) é uma inteligência artificial e pode errar: vale o que for confirmado pela nossa equipe no WhatsApp."),
+    H("8. Uso do site"),
+    P("É proibido tentar invadir, sobrecarregar ou alterar o site, usar o atendente para outros fins ou copiar a marca, os textos e as fotos sem autorização. Os seus dados são tratados como explica a Política de privacidade."),
+    H("9. Dúvidas e reclamações"),
+    P(`Fale com a gente pelo WhatsApp ${LOJA.whatsappExibir}. Se não resolvermos, você pode procurar o Procon da sua cidade ou o consumidor.gov.br.`),
+    H("10. Lei aplicável"),
+    P("Estes termos seguem as leis brasileiras, entre elas o Código de Defesa do Consumidor, o Marco Civil da Internet (Lei 12.965/2014) e a Lei Geral de Proteção de Dados (Lei 13.709/2018). Qualquer questão pode ser resolvida no foro da cidade onde você mora.")
+  );
+}
+
 function montarPolitica() {
   const P = t => el("p", { text: t }), H = t => el("h3", { text: t });
   const ul = (...l) => el("ul", {}, l.map(t => el("li", { text: t })));
@@ -858,16 +897,17 @@ function iniciar() {
   $("#rodInsta").href = insta;
   $("#rodInsta2").href = insta;
   $("#linkInstaCardapio").href = insta;
-  $("#copy").textContent = `© ${new Date().getFullYear()} ${LOJA.nome} · ${LOJA.cidade} · Atualizado em ${LOJA.atualizadoEm}`;
+  $("#copy").textContent = `© ${new Date().getFullYear()} ${LOJA.nome}` + (LOJA.razaoSocial ? ` · ${LOJA.razaoSocial}` : "") + (LOJA.documento ? ` · ${LOJA.documento}` : "") + ` · ${LOJA.endereco} · WhatsApp ${LOJA.whatsappExibir} · Atualizado em ${LOJA.atualizadoEm}`;
 
   const grade = $("#grade");
   PRATOS.forEach(p => grade.append(cartao(p)));
   PRATOS.filter(p => situacao(p) !== "encerrado").forEach(p => $("#rodPratos").append(el("li", {}, el("a", { href: "#cardapio", text: p.dia ? `${p.nome} · ${dataBR(p.dia)}` : p.nome }))));
   abas(); agenda(); proximo(); menuCelular();
-  faixa(); montarPolitica(); atualizar(); iniciarChat();
+  faixa(); montarPolitica(); montarTermos(); atualizar(); iniciarChat();
 
   $("#abrirSacola").onclick = () => $("#dlgSacola").showModal();
   document.querySelectorAll("[data-politica]").forEach(b => b.onclick = () => $("#dlgPolitica").showModal());
+  document.querySelectorAll("[data-termos]").forEach(b => b.onclick = () => $("#dlgTermos").showModal());
   document.querySelectorAll("[data-fechar]").forEach(b => b.onclick = () => b.closest("dialog").close());
   document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
   $("#topoPedir").onclick = e => { if (sacola.length) { e.preventDefault(); $("#dlgSacola").showModal(); } };
